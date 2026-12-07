@@ -275,5 +275,91 @@ def test_editing_a_lesson_can_add_biweekly_copies(client):
     ]
 
 
+def test_editing_one_lesson_leaves_the_other(client):
+    _head(client)
+    subject_id = client.post("/subjects", json={"name": "Физика"}).json()["id"]
+    first = client.post(
+        "/lessons",
+        json={
+            "subject_id": subject_id,
+            "starts_at": "2026-11-20T07:00:00+00:00",
+            "ends_at": "2026-11-20T08:30:00+00:00",
+            "classroom": "201",
+        },
+    ).json()
+    second = client.post(
+        "/lessons",
+        json={
+            "subject_id": subject_id,
+            "starts_at": "2026-11-21T07:00:00+00:00",
+            "ends_at": "2026-11-21T08:30:00+00:00",
+            "classroom": "202",
+        },
+    ).json()
+    updated = client.put(
+        f"/lessons/{first['id']}",
+        json={
+            "subject_id": subject_id,
+            "starts_at": "2026-11-20T07:00:00+00:00",
+            "ends_at": "2026-11-20T08:30:00+00:00",
+            "classroom": "305",
+            "version": first["version"],
+        },
+    )
+    assert updated.status_code == 200
+    assert updated.json()["classroom"] == "305"
+    rooms = {item["id"]: item["classroom"] for item in client.get("/lessons").json()}
+    assert rooms[first["id"]] == "305"
+    assert rooms[second["id"]] == "202"
+
+
+def test_editing_a_lesson_rejects_end_before_start(client):
+    _head(client)
+    subject_id = client.post("/subjects", json={"name": "Химия"}).json()["id"]
+    lesson = client.post(
+        "/lessons",
+        json={
+            "subject_id": subject_id,
+            "starts_at": "2026-11-20T07:00:00+00:00",
+            "ends_at": "2026-11-20T08:30:00+00:00",
+            "classroom": "201",
+        },
+    ).json()
+    rejected = client.put(
+        f"/lessons/{lesson['id']}",
+        json={
+            "subject_id": subject_id,
+            "starts_at": "2026-11-20T10:00:00+00:00",
+            "ends_at": "2026-11-20T09:00:00+00:00",
+            "classroom": "305",
+            "version": lesson["version"],
+        },
+    )
+    assert rejected.status_code == 422
+    assert "позже начала" in rejected.json()["message"]
+    saved = client.get(f"/lessons/{lesson['id']}").json()
+    assert saved["classroom"] == "201"
+    assert saved["starts_at"].startswith("2026-11-20T07:00:00")
+
+
+def test_student_cannot_delete_a_lesson(client):
+    _head(client)
+    code = client.get("/groups/current").json()["invite_code"]
+    subject_id = client.post("/subjects", json={"name": "История"}).json()["id"]
+    lesson = client.post(
+        "/lessons",
+        json={
+            "subject_id": subject_id,
+            "starts_at": "2026-11-20T07:00:00+00:00",
+            "ends_at": "2026-11-20T08:30:00+00:00",
+        },
+    ).json()
+    student = _join(client.app, "student@example.com", code)
+    rejected = student.delete(f"/lessons/{lesson['id']}")
+    assert rejected.status_code == 403
+    assert rejected.json()["message"] == "Недостаточно прав"
+    assert client.get(f"/lessons/{lesson['id']}").status_code == 200
+
+
 def _moment(value: str) -> datetime:
     return datetime.fromisoformat(value)

@@ -25,7 +25,7 @@ export function CalendarPage() {
     <div className={styles.page}>
       <div className={styles.block}>
         <h1>Календарь</h1>
-        <CalendarBoard timeZone={timeZone} />
+        <CalendarBoard timeZone={timeZone} editable={editable} subjects={subjects.data} tasks={tasks.data} />
       </div>
       <section className={styles.block}>
         <h2>Ближайшие дедлайны</h2>
