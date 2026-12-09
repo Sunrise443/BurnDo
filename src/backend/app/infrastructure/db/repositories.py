@@ -410,6 +410,7 @@ class LessonStore:
             starts_at=lesson.starts_at,
             ends_at=lesson.ends_at,
             classroom=lesson.classroom,
+            teacher=lesson.teacher,
             version=lesson.version,
         )
         self._session.add(row)
@@ -466,6 +467,7 @@ class LessonStore:
                 starts_at=lesson.starts_at,
                 ends_at=lesson.ends_at,
                 classroom=lesson.classroom,
+                teacher=lesson.teacher,
                 version=lesson.version,
             )
         )

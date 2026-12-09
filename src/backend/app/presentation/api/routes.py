@@ -425,6 +425,7 @@ def create_lesson(
         starts_at=body.starts_at,
         ends_at=body.ends_at,
         classroom=body.classroom,
+        teacher=body.teacher,
         repeat_biweekly=body.repeat_biweekly,
         repeat_until=body.repeat_until,
     )
@@ -459,6 +460,7 @@ def update_lesson(
         starts_at=body.starts_at,
         ends_at=body.ends_at,
         classroom=body.classroom,
+        teacher=body.teacher,
         repeat_biweekly=body.repeat_biweekly,
         repeat_until=body.repeat_until,
     )

@@ -220,6 +220,17 @@
   color: var(--accent);
 }
 
+.facts {
+  flex: 1 1 100%;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.facts h3,
+.facts p {
+  margin: 0;
+}
+
 .editor {
   flex: 1 1 100%;
   display: grid;

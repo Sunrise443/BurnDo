@@ -95,6 +95,7 @@ def lesson_payload(
         "starts_at": _iso(lesson.starts_at),
         "ends_at": _iso(lesson.ends_at),
         "classroom": lesson.classroom,
+        "teacher": lesson.teacher,
         "version": lesson.version,
     }
 

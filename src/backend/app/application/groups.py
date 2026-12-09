@@ -55,11 +55,14 @@ def rotate_invite(uow: UnitOfWork, tokens: TokenFactory, actor: Actor) -> GroupV
 
 
 def join_group(uow: UnitOfWork, actor: Actor, code: str) -> None:
-    if uow.memberships.get_by_user(actor.user_id) is not None:
-        raise ConflictError("Вы уже состоите в учебной группе")
     group = uow.groups.get_by_invite_code(code.strip().upper())
     if group is None:
         raise NotFoundError("Приглашение не найдено")
+    membership = uow.memberships.get_by_user(actor.user_id)
+    if membership is not None:
+        if membership.group_id == group.id:
+            return
+        raise ConflictError("Вы уже состоите в учебной группе")
     uow.memberships.add(Membership(user_id=actor.user_id, group_id=group.id, role=Role.STUDENT))
     uow.commit()
 

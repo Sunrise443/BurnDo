@@ -127,6 +127,24 @@ def test_upcoming_deadlines_skip_the_past(client, clock):
     assert titles == ["Сочинение"]
 
 
+def test_second_deputy_is_rejected(client):
+    _head(client)
+    code = client.get("/groups/current").json()["invite_code"]
+    first = _join(client.app, "one@example.com", code)
+    second = _join(client.app, "two@example.com", code)
+    first_id = first.get("/me").json()["id"]
+    second_id = second.get("/me").json()["id"]
+    assert client.post(f"/groups/members/{first_id}/deputy").status_code == 204
+    rejected = client.post(f"/groups/members/{second_id}/deputy")
+    assert rejected.status_code == 409
+    assert rejected.json()["message"] == "В группе уже есть заместитель старосты"
+    roles = {item["email"]: item["role"] for item in client.get("/groups/members").json()}
+    assert roles["one@example.com"] == "deputy"
+    assert roles["two@example.com"] == "student"
+    first.__exit__(None, None, None)
+    second.__exit__(None, None, None)
+
+
 def test_removing_a_member_keeps_their_records_and_deputy_loses_access(client):
     _head(client)
     code = client.get("/groups/current").json()["invite_code"]
@@ -359,6 +377,60 @@ def test_student_cannot_delete_a_lesson(client):
     assert rejected.status_code == 403
     assert rejected.json()["message"] == "Недостаточно прав"
     assert client.get(f"/lessons/{lesson['id']}").status_code == 200
+
+
+def test_lesson_stores_place_teacher_and_linked_task(client):
+    _head(client)
+    subject = client.post(
+        "/subjects",
+        json={"name": "Физика", "teacher": "Петров"},
+    ).json()
+    task = client.post(
+        "/tasks",
+        json={
+            "subject_id": subject["id"],
+            "title": "Лабораторная",
+            "deadline": "2026-12-01T12:00:00+00:00",
+        },
+    ).json()
+    created = client.post(
+        "/lessons",
+        json={
+            "subject_id": subject["id"],
+            "task_id": task["id"],
+            "starts_at": "2026-11-20T07:00:00+00:00",
+            "ends_at": "2026-11-20T08:30:00+00:00",
+            "classroom": "ауд. 305",
+            "teacher": "Сидорова",
+        },
+    )
+    assert created.status_code == 201
+    body = created.json()
+    assert body["subject_name"] == "Физика"
+    assert body["starts_at"].startswith("2026-11-20T07:00:00")
+    assert body["ends_at"].startswith("2026-11-20T08:30:00")
+    assert body["classroom"] == "ауд. 305"
+    assert body["teacher"] == "Сидорова"
+    assert body["task_id"] == task["id"]
+    assert body["task_title"] == "Лабораторная"
+    opened = client.get(f"/lessons/{body['id']}")
+    assert opened.status_code == 200
+    assert opened.json()["teacher"] == "Сидорова"
+    assert opened.json()["classroom"] == "ауд. 305"
+    assert opened.json()["subject_id"] == subject["id"]
+    assert opened.json()["task_title"] == "Лабораторная"
+
+    inherited = client.post(
+        "/lessons",
+        json={
+            "subject_id": subject["id"],
+            "starts_at": "2026-11-21T07:00:00+00:00",
+            "ends_at": "2026-11-21T08:30:00+00:00",
+            "classroom": "ауд. 101",
+        },
+    )
+    assert inherited.status_code == 201
+    assert inherited.json()["teacher"] == "Петров"
 
 
 def _moment(value: str) -> datetime:

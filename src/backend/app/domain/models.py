@@ -82,6 +82,7 @@ class Lesson:
     starts_at: datetime
     ends_at: datetime
     classroom: str
+    teacher: str = ""
     version: int = 1
     id: int = 0
 

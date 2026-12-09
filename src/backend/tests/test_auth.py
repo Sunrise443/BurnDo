@@ -192,6 +192,22 @@ def test_deleted_user_cannot_login_and_head_with_members_cannot_delete(client):
     assert denied.status_code == 401
 
 
+def test_join_by_code_rejects_a_second_group(client):
+    register(client, email="head-a@example.com", role="head", group_name="Группа А")
+    code_a = client.get("/groups/current").json()["invite_code"]
+    other = TestClient(client.app)
+    register(other, email="head-b@example.com", role="head", group_name="Группа Б")
+    code_b = other.get("/groups/current").json()["invite_code"]
+    student = TestClient(client.app)
+    register(student, email="student@example.com", name="Иван Иванов")
+    assert student.post("/groups/join", json={"code": code_a}).status_code == 204
+    assert student.post("/groups/join", json={"code": code_a}).status_code == 204
+    rejected = student.post("/groups/join", json={"code": code_b})
+    assert rejected.status_code == 409
+    assert rejected.json()["message"] == "Вы уже состоите в учебной группе"
+    assert student.get("/me").json()["group_name"] == "Группа А"
+
+
 def test_join_isolates_groups_and_invite_can_rotate(client):
     register(client, email="head-a@example.com", role="head", group_name="Группа А")
     code = client.get("/groups/current").json()["invite_code"]

@@ -53,6 +53,7 @@ def create_lesson(
     starts_at: datetime,
     ends_at: datetime,
     classroom: str,
+    teacher: str = "",
     repeat_biweekly: bool = False,
     repeat_until: date | None = None,
 ) -> LessonView:
@@ -67,6 +68,7 @@ def create_lesson(
         subject_id=subject.id,
         task_id=None if task is None else task.id,
         classroom=classroom.strip(),
+        teacher=_teacher(teacher, subject.teacher),
         slots=slots,
         duration=ends_at - starts_at,
     )
@@ -92,6 +94,7 @@ def update_lesson(
     starts_at: datetime,
     ends_at: datetime,
     classroom: str,
+    teacher: str = "",
     repeat_biweekly: bool = False,
     repeat_until: date | None = None,
 ) -> LessonView:
@@ -109,6 +112,7 @@ def update_lesson(
     current.starts_at = slots[0]
     current.ends_at = slots[0] + (ends_at - starts_at)
     current.classroom = classroom.strip()
+    current.teacher = _teacher(teacher, subject.teacher)
     current.version = version + 1
     uow.lessons.save(current, expected_version=version)
     _add_series(
@@ -117,6 +121,7 @@ def update_lesson(
         subject_id=subject.id,
         task_id=linked_task,
         classroom=current.classroom,
+        teacher=current.teacher,
         slots=slots[1:],
         duration=ends_at - starts_at,
     )
@@ -139,15 +144,20 @@ def delete_lesson(uow: UnitOfWork, actor: Actor, lesson_id: int) -> None:
 def _with_names(uow: UnitOfWork, group_id: int, lessons: list[Lesson]) -> list[LessonView]:
     subjects = {item.id: item for item in uow.subjects.list_for_group(group_id)}
     tasks = {item.id: item.title for item in uow.tasks.list_for_group(group_id)}
-    return [
-        LessonView(
-            lesson=lesson,
-            subject_name=subjects[lesson.subject_id].name if lesson.subject_id in subjects else "",
-            subject_tag=subjects[lesson.subject_id].tag if lesson.subject_id in subjects else "",
-            task_title=None if lesson.task_id is None else tasks.get(lesson.task_id),
+    views: list[LessonView] = []
+    for lesson in lessons:
+        subject = subjects.get(lesson.subject_id)
+        if subject is not None and not lesson.teacher:
+            lesson.teacher = subject.teacher
+        views.append(
+            LessonView(
+                lesson=lesson,
+                subject_name="" if subject is None else subject.name,
+                subject_tag="" if subject is None else subject.tag,
+                task_title=None if lesson.task_id is None else tasks.get(lesson.task_id),
+            )
         )
-        for lesson in lessons
-    ]
+    return views
 
 
 def _slots(
@@ -169,6 +179,7 @@ def _add_series(
     subject_id: int,
     task_id: int | None,
     classroom: str,
+    teacher: str,
     slots: list[datetime],
     duration: timedelta,
 ) -> Lesson | None:
@@ -182,11 +193,17 @@ def _add_series(
                 starts_at=start,
                 ends_at=start + duration,
                 classroom=classroom,
+                teacher=teacher,
             )
         )
         if first is None:
             first = lesson
     return first
+
+
+def _teacher(given: str, subject_teacher: str) -> str:
+    text = given.strip()
+    return text or subject_teacher.strip()
 
 
 def _timezone(uow: UnitOfWork, group_id: int) -> str:

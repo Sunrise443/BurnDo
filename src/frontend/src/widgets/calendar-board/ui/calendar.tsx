@@ -6,7 +6,7 @@ import { useLesson } from '@/entities/lesson/index.ts'
 import type { Subject } from '@/entities/subject/index.ts'
 import type { Task } from '@/entities/task/index.ts'
 import { DeleteLessonButton, LessonForm } from '@/features/lesson-form/index.ts'
-import { dayKey, formatDateTime, formatDay, fortnightRange, monthRange, shiftAnchor, shiftMonth, toUtcIso } from '@/shared/lib/index.ts'
+import { dayKey, formatClock, formatDate, formatDateTime, formatDay, fortnightRange, monthRange, shiftAnchor, shiftMonth, toUtcIso } from '@/shared/lib/index.ts'
 import { Button } from '@/shared/ui/index.ts'
 
 import styles from './calendar.module.css'
@@ -187,11 +187,17 @@ export function CalendarBoard({
       ) : null}
       {openLesson ? (
         <article className={styles.details}>
-          <h3>{openLesson.subject_name}</h3>
-          <p>
-            {formatDateTime(openLesson.starts_at, timeZone)} – {formatDateTime(openLesson.ends_at, timeZone)}
-          </p>
-          {openLesson.classroom ? <p>{openLesson.classroom}</p> : null}
+          <div className={styles.facts}>
+            <h3>{openLesson.subject_name}</h3>
+            <p>Дата: {formatDate(openLesson.starts_at, timeZone)}</p>
+            <p>
+              Начало: {formatClock(openLesson.starts_at, timeZone)} · Конец: {formatClock(openLesson.ends_at, timeZone)}
+            </p>
+            <p>Место: {openLesson.classroom || 'Не указано'}</p>
+            <p>Преподаватель: {openLesson.teacher || 'Не указан'}</p>
+            <p>Задание: {openLesson.task_title || 'Без задания'}</p>
+          </div>
+          <Link to={`/lessons/${openLesson.id}`}>Открыть занятие</Link>
           <Link to={`/subjects/${openLesson.subject_id}`}>К предмету</Link>
           {openLesson.task_id ? <Link to={`/tasks/${openLesson.task_id}`}>К заданию</Link> : null}
           {editable && subjects && tasks ? (

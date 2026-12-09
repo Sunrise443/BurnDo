@@ -28,6 +28,7 @@ export function LessonForm({
     starts_at: lesson ? toLocalInput(lesson.starts_at, timeZone) : '',
     ends_at: lesson ? toLocalInput(lesson.ends_at, timeZone) : '',
     classroom: lesson?.classroom ?? '',
+    teacher: lesson?.teacher || subjects.find((subject) => subject.id === lesson?.subject_id)?.teacher || subjects[0]?.teacher || '',
   })
   const [version, setVersion] = useState(lesson?.version ?? 1)
   const [repeat, setRepeat] = useState(false)
@@ -43,6 +44,7 @@ export function LessonForm({
         starts_at: toUtcIso(values.starts_at, timeZone),
         ends_at: toUtcIso(values.ends_at, timeZone),
         classroom: values.classroom,
+        teacher: values.teacher,
         repeat_biweekly: repeat,
         repeat_until: repeat ? repeatUntil : null,
       }
@@ -68,6 +70,7 @@ export function LessonForm({
           starts_at: toLocalInput(current.starts_at, timeZone),
           ends_at: toLocalInput(current.ends_at, timeZone),
           classroom: current.classroom,
+          teacher: current.teacher,
         })
         setVersion(current.version)
         setNotice(versionConflictNotice)
@@ -95,6 +98,7 @@ export function LessonForm({
             ...current,
             subject_id: Number(next),
             task_id: null,
+            teacher: subjects.find((subject) => String(subject.id) === next)?.teacher ?? '',
           }))
         }
       />
@@ -112,9 +116,10 @@ export function LessonForm({
           }))
         }
       />
-      <DateTimeField label="Начало" required value={values.starts_at} onChange={(next) => setValues((current) => ({ ...current, starts_at: next }))} />
-      <DateTimeField label="Конец" required value={values.ends_at} onChange={(next) => setValues((current) => ({ ...current, ends_at: next }))} />
-      <TextField label="Аудитория" value={values.classroom} onChange={(event) => setValues((current) => ({ ...current, classroom: event.target.value }))} />
+      <DateTimeField label="Дата и время начала" required value={values.starts_at} onChange={(next) => setValues((current) => ({ ...current, starts_at: next }))} />
+      <DateTimeField label="Дата и время окончания" required value={values.ends_at} onChange={(next) => setValues((current) => ({ ...current, ends_at: next }))} />
+      <TextField label="Место" value={values.classroom} onChange={(event) => setValues((current) => ({ ...current, classroom: event.target.value }))} />
+      <TextField label="Преподаватель" value={values.teacher} onChange={(event) => setValues((current) => ({ ...current, teacher: event.target.value }))} />
       <CheckField label="Повторять каждые 2 недели" checked={repeat} onChange={setRepeat} />
       {repeat ? (
         <>

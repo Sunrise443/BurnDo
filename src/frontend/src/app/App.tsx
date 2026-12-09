@@ -6,6 +6,7 @@ import { AccountPage } from '@/pages/account/index.ts'
 import { CalendarPage } from '@/pages/calendar/index.ts'
 import { ForgotPasswordPage } from '@/pages/forgot-password/index.ts'
 import { JoinPage } from '@/pages/join/index.ts'
+import { LessonDetailsPage } from '@/pages/lesson-details/index.ts'
 import { LoginPage } from '@/pages/login/index.ts'
 import { MembersPage } from '@/pages/members/index.ts'
 import { RegisterPage } from '@/pages/register/index.ts'
@@ -36,10 +37,12 @@ export function App() {
           <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route element={<RequireAuth />}>
             <Route path="/join" element={<JoinPage />} />
+            <Route path="/join/:code" element={<JoinPage />} />
             <Route element={<AppShell />}>
               <Route path="/account" element={<AccountPage />} />
               <Route element={<RequireGroup />}>
                 <Route path="/calendar" element={<CalendarPage />} />
+                <Route path="/lessons/:lessonId" element={<LessonDetailsPage />} />
                 <Route path="/subjects" element={<SubjectListPage />} />
                 <Route path="/subjects/:subjectId" element={<SubjectDetailsPage />} />
                 <Route path="/tasks" element={<TaskListPage />} />

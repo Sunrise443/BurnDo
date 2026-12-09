@@ -26,6 +26,23 @@ export function formatDateTime(iso: string, timeZone: string): string {
   }).format(new Date(iso))
 }
 
+export function formatDate(iso: string, timeZone: string): string {
+  return new Intl.DateTimeFormat('ru-RU', {
+    timeZone,
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(new Date(iso))
+}
+
+export function formatClock(iso: string, timeZone: string): string {
+  return new Intl.DateTimeFormat('ru-RU', {
+    timeZone,
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(new Date(iso))
+}
+
 export function formatDay(ymd: string, timeZone: string): string {
   return new Intl.DateTimeFormat('ru-RU', {
     timeZone,

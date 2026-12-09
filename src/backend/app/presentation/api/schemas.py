@@ -82,6 +82,7 @@ class LessonIn(BaseModel):
     starts_at: AwareDatetime
     ends_at: AwareDatetime
     classroom: str = Field(default="", max_length=200)
+    teacher: str = Field(default="", max_length=200)
     repeat_biweekly: bool = False
     repeat_until: date | None = None
 

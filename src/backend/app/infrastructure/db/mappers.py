@@ -136,5 +136,6 @@ def lesson_from_row(row: LessonRow) -> Lesson:
         starts_at=starts_at,
         ends_at=ends_at,
         classroom=row.classroom,
+        teacher=row.teacher,
         version=row.version,
     )
