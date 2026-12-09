@@ -10,11 +10,11 @@ from app.presentation.api.deps import (
 )
 from app.presentation.api.schemas import (
     GroupUpdateIn,
-    PairSlotsIn,
     JoinIn,
     LessonIn,
     LessonUpdateIn,
     LoginIn,
+    PairSlotsIn,
     PasswordChangeIn,
     PasswordForgotIn,
     PasswordResetIn,

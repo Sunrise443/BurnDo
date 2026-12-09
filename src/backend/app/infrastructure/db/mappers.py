@@ -15,8 +15,8 @@ from app.domain.models import (
     User,
     empty_pair_slots,
 )
-from app.domain.rules import pair_slot
 from app.domain.roles import Role
+from app.domain.rules import pair_slot
 from app.infrastructure.db.models import (
     LessonRow,
     MembershipRow,
