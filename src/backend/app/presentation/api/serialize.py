@@ -34,6 +34,10 @@ def group_payload(group: GroupView) -> dict[str, object]:
         "name": group.name,
         "timezone": group.timezone,
         "invite_code": group.invite_code,
+        "pair_slots": [
+            None if slot is None else {"start": slot.start, "end": slot.end}
+            for slot in group.pair_slots
+        ],
     }
 
 
@@ -73,6 +77,7 @@ def task_payload(task: Task, subject_name: str, subject_tag: str = "") -> dict[s
         "description": task.description,
         "materials": task.materials,
         "deadline": _iso(task.deadline),
+        "deadline_has_time": task.deadline_has_time,
         "version": task.version,
     }
 
@@ -95,6 +100,7 @@ def lesson_payload(
         "starts_at": _iso(lesson.starts_at),
         "ends_at": _iso(lesson.ends_at),
         "classroom": lesson.classroom,
+        "teacher": lesson.teacher,
         "version": lesson.version,
     }
 

@@ -1,3 +1,4 @@
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
@@ -6,8 +7,8 @@ import { useLesson } from '@/entities/lesson/index.ts'
 import type { Subject } from '@/entities/subject/index.ts'
 import type { Task } from '@/entities/task/index.ts'
 import { DeleteLessonButton, LessonForm } from '@/features/lesson-form/index.ts'
-import { dayKey, formatDateTime, formatDay, fortnightRange, monthRange, shiftAnchor, shiftMonth, toUtcIso } from '@/shared/lib/index.ts'
-import { Button } from '@/shared/ui/index.ts'
+import { dayKey, formatClock, formatDate, formatDeadline, formatDay, fortnightRange, monthRange, shiftAnchor, shiftMonth, toUtcIso } from '@/shared/lib/index.ts'
+import { accentTone, Button } from '@/shared/ui/index.ts'
 
 import styles from './calendar.module.css'
 
@@ -31,6 +32,7 @@ export function CalendarBoard({
 }) {
   const [mode, setMode] = useState<'week' | 'month'>('week')
   const [anchor, setAnchor] = useState(() => new Date())
+  const [now] = useState(() => new Date().toISOString())
   const [selected, setSelected] = useState<Selection | null>(null)
   const fortnight = fortnightRange(anchor, timeZone)
   const month = monthRange(anchor, timeZone)
@@ -43,6 +45,7 @@ export function CalendarBoard({
     selected?.kind === 'lesson'
       ? (calendar.data?.lessons.find((lesson) => lesson.id === selected.id) ?? null)
       : null
+  const todayKey = dayKey(now, timeZone)
 
   function step(direction: -1 | 1) {
     setAnchor((current) =>
@@ -53,7 +56,7 @@ export function CalendarBoard({
   return (
     <section className={styles.board}>
       <div className={styles.toolbar}>
-        <div>
+        <div className={styles.modes}>
           <button type="button" className={mode === 'week' ? styles.modeOn : styles.mode} aria-pressed={mode === 'week'} onClick={() => setMode('week')}>
             Неделя
           </button>
@@ -63,18 +66,19 @@ export function CalendarBoard({
         </div>
         <div className={styles.nav}>
           <button type="button" className={styles.arrow} aria-label="Назад" onClick={() => step(-1)}>
-            <Chevron direction="left" />
+            <ChevronLeft size={16} strokeWidth={1.75} />
           </button>
           <p className={styles.period}>{period}</p>
           <button type="button" className={styles.arrow} aria-label="Вперёд" onClick={() => step(1)}>
-            <Chevron direction="right" />
+            <ChevronRight size={16} strokeWidth={1.75} />
           </button>
           <Button type="button" tone="ghost" onClick={() => setAnchor(new Date())}>Сегодня</Button>
         </div>
       </div>
-      {calendar.isLoading ? <p>Загрузка календаря…</p> : null}
-      {calendar.isError ? <p>Не удалось загрузить календарь.</p> : null}
+      {calendar.isLoading ? <p className={styles.note}>Загрузка календаря…</p> : null}
+      {calendar.isError ? <p className={styles.note}>Не удалось загрузить календарь.</p> : null}
       {mode === 'week' ? (
+        <div className={styles.frame}>
         <div className={styles.fortnight}>
           <div className={styles.weekdays}>
             {weekdays.map((label) => (
@@ -86,7 +90,7 @@ export function CalendarBoard({
           {fortnight.weeks.map((week) => (
             <div key={week[0]} className={styles.week}>
               {week.map((day, index) => (
-                <div key={day} className={styles.day}>
+                <div key={day} className={dayClass(day, index, todayKey)}>
                   <h3>
                     <span className={styles.visuallyHidden}>{weekdayLong[index]}, </span>
                     {formatDay(day, timeZone)}
@@ -96,9 +100,11 @@ export function CalendarBoard({
                       key={`lesson-${lesson.id}`}
                       type="button"
                       className={styles.lesson}
+                      data-tone={accentTone(lesson.subject_id)}
                       onClick={() => setSelected({ kind: 'lesson', id: lesson.id })}
                     >
-                      {lesson.subject_name}
+                      <span className={styles.eventTime}>{formatClock(lesson.starts_at, timeZone)}</span>
+                      <span className={styles.eventTitle}>{lesson.subject_name}</span>
                     </button>
                   ))}
                   {(deadlinesByDay.get(day) ?? []).map((deadline) => (
@@ -106,6 +112,7 @@ export function CalendarBoard({
                       key={`deadline-${deadline.id}`}
                       type="button"
                       className={styles.deadline}
+                      data-tone={accentTone(deadline.subject_id)}
                       onClick={() =>
                         setSelected({
                           kind: 'deadline',
@@ -113,12 +120,12 @@ export function CalendarBoard({
                           title: deadline.title,
                           subjectId: deadline.subject_id,
                           subjectTag: subjectTag(deadline),
-                          when: formatDateTime(deadline.deadline, timeZone),
+                          when: formatDeadline(deadline.deadline, timeZone, deadline.deadline_has_time),
                         })
                       }
                     >
                       <span className={styles.badge}>{subjectTag(deadline)}</span>
-                      <span>{deadline.title}</span>
+                      <span className={styles.eventTitle}>{deadline.title}</span>
                     </button>
                   ))}
                 </div>
@@ -126,7 +133,9 @@ export function CalendarBoard({
             </div>
           ))}
         </div>
+        </div>
       ) : (
+        <div className={styles.frame}>
         <div className={styles.month}>
           {weekdays.map((label) => (
             <span key={label} className={styles.weekday}>
@@ -136,13 +145,14 @@ export function CalendarBoard({
           {month.days.map((day) => {
             const inMonth = day.startsWith(month.monthKey)
             return (
-              <div key={day} className={inMonth ? styles.cell : styles.muted}>
+              <div key={day} className={monthCellClass(inMonth, day === todayKey)}>
                 <span className={styles.dayNum}>{Number(day.slice(-2))}</span>
                 {(lessonsByDay.get(day) ?? []).map((lesson) => (
                   <button
                     key={`lesson-${lesson.id}`}
                     type="button"
                     className={styles.monthTag}
+                    data-tone={accentTone(lesson.subject_id)}
                     title={lesson.subject_name}
                     onClick={() => setSelected({ kind: 'lesson', id: lesson.id })}
                   >
@@ -154,6 +164,7 @@ export function CalendarBoard({
                     key={`deadline-${deadline.id}`}
                     type="button"
                     className={styles.monthDeadline}
+                    data-tone={accentTone(deadline.subject_id)}
                     title={deadline.title}
                     onClick={() =>
                       setSelected({
@@ -162,7 +173,7 @@ export function CalendarBoard({
                         title: deadline.title,
                         subjectId: deadline.subject_id,
                         subjectTag: subjectTag(deadline),
-                        when: formatDateTime(deadline.deadline, timeZone),
+                        when: formatDeadline(deadline.deadline, timeZone, deadline.deadline_has_time),
                       })
                     }
                   >
@@ -173,9 +184,10 @@ export function CalendarBoard({
             )
           })}
         </div>
+        </div>
       )}
       {selected?.kind === 'deadline' ? (
-        <article className={styles.details}>
+        <article className={styles.details} data-tone={accentTone(selected.subjectId)}>
           <h3>
             <span className={styles.badge}>{selected.subjectTag}</span>
             {selected.title}
@@ -186,12 +198,18 @@ export function CalendarBoard({
         </article>
       ) : null}
       {openLesson ? (
-        <article className={styles.details}>
-          <h3>{openLesson.subject_name}</h3>
-          <p>
-            {formatDateTime(openLesson.starts_at, timeZone)} – {formatDateTime(openLesson.ends_at, timeZone)}
-          </p>
-          {openLesson.classroom ? <p>{openLesson.classroom}</p> : null}
+        <article className={styles.details} data-tone={accentTone(openLesson.subject_id)}>
+          <div className={styles.facts}>
+            <h3>{openLesson.subject_name}</h3>
+            <p>Дата: {formatDate(openLesson.starts_at, timeZone)}</p>
+            <p>
+              Начало: {formatClock(openLesson.starts_at, timeZone)} · Конец: {formatClock(openLesson.ends_at, timeZone)}
+            </p>
+            <p>Место: {openLesson.classroom || 'Не указано'}</p>
+            <p>Преподаватель: {openLesson.teacher || 'Не указан'}</p>
+            <p>Задание: {openLesson.task_title || 'Без задания'}</p>
+          </div>
+          <Link to={`/lessons/${openLesson.id}`}>Открыть занятие</Link>
           <Link to={`/subjects/${openLesson.subject_id}`}>К предмету</Link>
           {openLesson.task_id ? <Link to={`/tasks/${openLesson.task_id}`}>К заданию</Link> : null}
           {editable && subjects && tasks ? (
@@ -232,19 +250,12 @@ function LessonEditor({
   )
 }
 
-function Chevron({ direction }: { direction: 'left' | 'right' }) {
-  return (
-    <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
-      <path
-        d={direction === 'left' ? 'M11 4 L6 9 L11 14' : 'M7 4 L12 9 L7 14'}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  )
+function dayClass(day: string, index: number, todayKey: string) {
+  return [styles.day, index >= 5 ? styles.weekend : '', day === todayKey ? styles.today : ''].filter(Boolean).join(' ')
+}
+
+function monthCellClass(inMonth: boolean, today: boolean) {
+  return [inMonth ? styles.cell : styles.muted, today ? styles.today : ''].filter(Boolean).join(' ')
 }
 
 function subjectTag(item: Pick<CalendarLesson | CalendarDeadline, 'subject_tag' | 'subject_name'>) {

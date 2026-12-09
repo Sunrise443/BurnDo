@@ -12,6 +12,7 @@ export type Task = {
   description: string
   materials: string
   deadline: string
+  deadline_has_time: boolean
   version: number
 }
 

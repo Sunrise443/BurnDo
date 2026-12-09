@@ -49,6 +49,15 @@ class GroupUpdateIn(BaseModel):
     timezone: str | None = Field(default=None, max_length=64)
 
 
+class PairSlotIn(BaseModel):
+    start: str = Field(min_length=5, max_length=5)
+    end: str = Field(min_length=5, max_length=5)
+
+
+class PairSlotsIn(BaseModel):
+    pair_slots: list[PairSlotIn | None] = Field(min_length=5, max_length=5)
+
+
 class SubjectIn(BaseModel):
     name: str = Field(min_length=1, max_length=200)
     tag: str = Field(default="", max_length=50)
@@ -70,6 +79,7 @@ class TaskIn(BaseModel):
     description: str = ""
     materials: str = ""
     deadline: AwareDatetime
+    deadline_has_time: bool = True
 
 
 class TaskUpdateIn(TaskIn):
@@ -82,6 +92,7 @@ class LessonIn(BaseModel):
     starts_at: AwareDatetime
     ends_at: AwareDatetime
     classroom: str = Field(default="", max_length=200)
+    teacher: str = Field(default="", max_length=200)
     repeat_biweekly: bool = False
     repeat_until: date | None = None
 

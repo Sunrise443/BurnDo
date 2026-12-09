@@ -3,11 +3,17 @@ import { useQuery } from '@tanstack/react-query'
 import { api } from '@/shared/api/index.ts'
 import type { Role } from '@/shared/model/index.ts'
 
+export type PairSlot = {
+  start: string
+  end: string
+}
+
 export type StudyGroup = {
   id: number
   name: string
   timezone: string
   invite_code: string | null
+  pair_slots: Array<PairSlot | null>
 }
 
 export type Member = {

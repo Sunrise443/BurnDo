@@ -1,9 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 
 import type { Account } from '@/entities/session/index.ts'
 import { api, messageOf } from '@/shared/api/index.ts'
+import { inviteReturnPath } from '@/shared/lib/index.ts'
 import { Button, Notice, SelectMenu, TextField, uiStyles } from '@/shared/ui/index.ts'
 
 export function LoginForm() {
@@ -12,6 +13,8 @@ export function LoginForm() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const [params] = useSearchParams()
+  const next = inviteReturnPath(params.get('next'))
   const mutation = useMutation({
     mutationFn: () =>
       api<Account>('/auth/login', {
@@ -20,7 +23,7 @@ export function LoginForm() {
       }),
     onSuccess: (account) => {
       queryClient.setQueryData(['me'], account)
-      navigate(account.group_id ? '/calendar' : '/join')
+      navigate(next ?? (account.group_id ? '/calendar' : '/join'))
     },
     onError: (reason) => setError(messageOf(reason)),
   })
@@ -51,6 +54,8 @@ export function RegisterForm() {
   const [role, setRole] = useState<'student' | 'head'>('student')
   const [groupName, setGroupName] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const [params] = useSearchParams()
+  const next = inviteReturnPath(params.get('next'))
   const mutation = useMutation({
     mutationFn: () =>
       api<Account>('/auth/register', {
@@ -65,7 +70,7 @@ export function RegisterForm() {
       }),
     onSuccess: (account) => {
       queryClient.setQueryData(['me'], account)
-      navigate(account.group_id ? '/calendar' : '/join')
+      navigate(account.group_id ? '/calendar' : (next ?? '/join'))
     },
     onError: (reason) => setError(messageOf(reason)),
   })

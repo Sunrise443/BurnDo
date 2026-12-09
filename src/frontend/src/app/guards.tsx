@@ -1,11 +1,17 @@
-import { Navigate, Outlet } from 'react-router-dom'
+import { Navigate, Outlet, useLocation } from 'react-router-dom'
 
 import { useMe } from '@/entities/session/index.ts'
+import { inviteReturnPath } from '@/shared/lib/index.ts'
 
 export function RequireAuth() {
   const me = useMe()
+  const location = useLocation()
   if (me.isLoading) return <p>Загрузка…</p>
-  if (!me.data) return <Navigate to="/login" replace />
+  if (!me.data) {
+    const next = inviteReturnPath(location.pathname)
+    const target = next ? `/login?next=${encodeURIComponent(next)}` : '/login'
+    return <Navigate to={target} replace />
+  }
   return <Outlet />
 }
 

@@ -43,6 +43,7 @@ def create_task(
     description: str,
     materials: str,
     deadline: datetime,
+    deadline_has_time: bool = True,
 ) -> TaskView:
     group_id = require_editor(actor)
     subject = _owned_subject(uow, group_id, subject_id)
@@ -55,6 +56,7 @@ def create_task(
             description=description.strip(),
             materials=materials.strip(),
             deadline=deadline,
+            deadline_has_time=deadline_has_time,
         )
     )
     uow.commit()
@@ -72,6 +74,7 @@ def update_task(
     description: str,
     materials: str,
     deadline: datetime,
+    deadline_has_time: bool = True,
 ) -> TaskView:
     group_id = require_editor(actor)
     current = _owned_task(uow, group_id, task_id)
@@ -84,6 +87,7 @@ def update_task(
     current.description = description.strip()
     current.materials = materials.strip()
     current.deadline = deadline
+    current.deadline_has_time = deadline_has_time
     current.version = version + 1
     uow.tasks.save(current, expected_version=version)
     uow.commit()

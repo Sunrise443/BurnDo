@@ -13,6 +13,7 @@ export type Lesson = {
   starts_at: string
   ends_at: string
   classroom: string
+  teacher: string
   version: number
 }
 
@@ -22,6 +23,7 @@ export type LessonInput = {
   starts_at: string
   ends_at: string
   classroom: string
+  teacher: string
 }
 
 export function useLessons(subjectId?: number) {

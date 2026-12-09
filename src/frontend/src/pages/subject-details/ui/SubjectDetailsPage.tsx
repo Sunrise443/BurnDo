@@ -1,11 +1,14 @@
 import { Link, useParams } from 'react-router-dom'
 
+import { useGroup } from '@/entities/group/index.ts'
 import { useLessons } from '@/entities/lesson/index.ts'
 import { useMe } from '@/entities/session/index.ts'
 import { useSubject, type Subject } from '@/entities/subject/index.ts'
 import { useTasks } from '@/entities/task/index.ts'
 import { DeleteSubjectButton, SubjectForm } from '@/features/subject-form/index.ts'
+import { formatDateTime } from '@/shared/lib/index.ts'
 import { canEditAcademic } from '@/shared/model/index.ts'
+import { accentTone } from '@/shared/ui/index.ts'
 
 import styles from './SubjectDetailsPage.module.css'
 
@@ -13,17 +16,28 @@ export function SubjectDetailsPage() {
   const params = useParams()
   const subjectId = Number(params.subjectId)
   const me = useMe()
+  const group = useGroup()
   const subject = useSubject(subjectId)
   const tasks = useTasks(subjectId)
   const lessons = useLessons(subjectId)
   if (subject.isLoading) return <p>Загрузка…</p>
   if (!subject.data) return <p>Предмет не найден.</p>
   const editable = canEditAcademic(me.data?.role)
+  const timeZone = group.data?.timezone ?? me.data?.timezone ?? 'Europe/Moscow'
   return (
     <div className={styles.page}>
       <div className={styles.main}>
-        <h1>{subject.data.name}</h1>
-        {editable ? <SubjectForm key={subject.data.id} subject={subject.data} /> : <SubjectFacts subject={subject.data} />}
+        <h1 className={styles.title}>
+          <span className={styles.mark} data-tone={accentTone(subject.data.id)} />
+          {subject.data.name}
+        </h1>
+        {editable ? (
+          <div className={styles.panel}>
+            <SubjectForm key={subject.data.id} subject={subject.data} />
+          </div>
+        ) : (
+          <SubjectFacts subject={subject.data} />
+        )}
         {editable ? <DeleteSubjectButton subjectId={subject.data.id} /> : null}
       </div>
       <aside className={styles.side}>
@@ -33,9 +47,9 @@ export function SubjectDetailsPage() {
             <p className={styles.empty}>Загрузка…</p>
           ) : lessons.data?.length ? (
             lessons.data.map((lesson) => (
-              <p key={lesson.id}>
-                <Link to="/calendar">{lesson.subject_name}</Link>
-                {lesson.classroom ? ` · ${lesson.classroom}` : ''}
+              <p key={lesson.id} className={styles.item}>
+                <Link to={`/lessons/${lesson.id}`}>{formatDateTime(lesson.starts_at, timeZone)}</Link>
+                {lesson.classroom ? <span className={styles.itemMeta}>{lesson.classroom}</span> : null}
               </p>
             ))
           ) : (
@@ -48,7 +62,7 @@ export function SubjectDetailsPage() {
             <p className={styles.empty}>Загрузка…</p>
           ) : tasks.data?.length ? (
             tasks.data.map((task) => (
-              <p key={task.id}>
+              <p key={task.id} className={styles.item}>
                 <Link to={`/tasks/${task.id}`}>{task.title}</Link>
               </p>
             ))

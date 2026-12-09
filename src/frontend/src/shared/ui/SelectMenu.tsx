@@ -1,3 +1,4 @@
+import { ChevronDown } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 
 import styles from './ui.module.css'
@@ -67,7 +68,7 @@ export function SelectMenu({
         >
           <span className={selected ? undefined : styles.placeholder}>{selected?.label ?? placeholder}</span>
           <span className={styles.chevron} aria-hidden="true">
-            ▾
+            <ChevronDown size={16} strokeWidth={1.75} />
           </span>
         </button>
         {open ? (

@@ -19,6 +19,7 @@ from app.domain.models import (
 )
 from app.domain.roles import Role
 from app.infrastructure.db.mappers import (
+    encode_pair_slots,
     group_from_row,
     lesson_from_row,
     member_view,
@@ -149,6 +150,7 @@ class GroupStore:
             invite_code=group.invite_code,
             timezone=group.timezone,
             head_user_id=group.head_user_id,
+            pair_slots=encode_pair_slots(group.pair_slots),
         )
         self._session.add(row)
         self._session.flush()
@@ -173,6 +175,7 @@ class GroupStore:
         row.invite_code = group.invite_code
         row.timezone = group.timezone
         row.head_user_id = group.head_user_id
+        row.pair_slots = encode_pair_slots(group.pair_slots)
 
 
 class MembershipStore:
@@ -319,6 +322,7 @@ class TaskStore:
             description=task.description,
             materials=task.materials,
             deadline=task.deadline,
+            deadline_has_time=task.deadline_has_time,
             version=task.version,
         )
         self._session.add(row)
@@ -377,6 +381,7 @@ class TaskStore:
                 description=task.description,
                 materials=task.materials,
                 deadline=task.deadline,
+                deadline_has_time=task.deadline_has_time,
                 version=task.version,
             )
         )
@@ -410,6 +415,7 @@ class LessonStore:
             starts_at=lesson.starts_at,
             ends_at=lesson.ends_at,
             classroom=lesson.classroom,
+            teacher=lesson.teacher,
             version=lesson.version,
         )
         self._session.add(row)
@@ -466,6 +472,7 @@ class LessonStore:
                 starts_at=lesson.starts_at,
                 ends_at=lesson.ends_at,
                 classroom=lesson.classroom,
+                teacher=lesson.teacher,
                 version=lesson.version,
             )
         )

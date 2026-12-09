@@ -14,6 +14,7 @@ from app.presentation.api.schemas import (
     LessonIn,
     LessonUpdateIn,
     LoginIn,
+    PairSlotsIn,
     PasswordChangeIn,
     PasswordForgotIn,
     PasswordResetIn,
@@ -190,6 +191,23 @@ def update_group(
     )
 
 
+@router.put("/groups/current/pairs")
+def update_pair_slots(
+    body: PairSlotsIn,
+    request: Request,
+    services: Services = Depends(get_services),
+) -> dict[str, object]:
+    return group_payload(
+        groups.update_pair_slots(
+            services.uow,
+            _actor(services, request),
+            pair_slots=[
+                None if item is None else (item.start, item.end) for item in body.pair_slots
+            ],
+        )
+    )
+
+
 @router.post("/groups/invites")
 def rotate_invite(
     request: Request, services: Services = Depends(get_services)
@@ -355,6 +373,7 @@ def create_task(
         description=body.description,
         materials=body.materials,
         deadline=body.deadline,
+        deadline_has_time=body.deadline_has_time,
     )
     return task_view_payload(view)
 
@@ -385,6 +404,7 @@ def update_task(
         description=body.description,
         materials=body.materials,
         deadline=body.deadline,
+        deadline_has_time=body.deadline_has_time,
     )
     return task_view_payload(view)
 
@@ -425,6 +445,7 @@ def create_lesson(
         starts_at=body.starts_at,
         ends_at=body.ends_at,
         classroom=body.classroom,
+        teacher=body.teacher,
         repeat_biweekly=body.repeat_biweekly,
         repeat_until=body.repeat_until,
     )
@@ -459,6 +480,7 @@ def update_lesson(
         starts_at=body.starts_at,
         ends_at=body.ends_at,
         classroom=body.classroom,
+        teacher=body.teacher,
         repeat_biweekly=body.repeat_biweekly,
         repeat_until=body.repeat_until,
     )

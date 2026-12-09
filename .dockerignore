@@ -1,0 +1,14 @@
+.git
+.github
+docs
+scripts
+src/frontend
+**/.venv
+**/node_modules
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+**/.env
+**/.env.*

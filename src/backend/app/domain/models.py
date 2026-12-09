@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 
 from app.domain.roles import Role
@@ -30,6 +30,16 @@ class PasswordReset:
     id: int = 0
 
 
+@dataclass(frozen=True, slots=True)
+class PairSlot:
+    start: str
+    end: str
+
+
+def empty_pair_slots() -> list[PairSlot | None]:
+    return [None, None, None, None, None]
+
+
 @dataclass(slots=True)
 class StudyGroup:
     name: str
@@ -37,6 +47,7 @@ class StudyGroup:
     timezone: str
     head_user_id: int | None
     id: int = 0
+    pair_slots: list[PairSlot | None] = field(default_factory=empty_pair_slots)
 
 
 @dataclass(slots=True)
@@ -70,6 +81,7 @@ class Task:
     description: str
     materials: str
     deadline: datetime
+    deadline_has_time: bool = True
     version: int = 1
     id: int = 0
 
@@ -82,6 +94,7 @@ class Lesson:
     starts_at: datetime
     ends_at: datetime
     classroom: str
+    teacher: str = ""
     version: int = 1
     id: int = 0
 
@@ -118,6 +131,7 @@ class GroupView:
     name: str
     timezone: str
     invite_code: str | None
+    pair_slots: list[PairSlot | None]
 
 
 @dataclass(frozen=True, slots=True)

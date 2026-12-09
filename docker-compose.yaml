@@ -8,7 +8,7 @@ services:
       POSTGRES_PASSWORD: burndo
       POSTGRES_DB: burndo
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -21,14 +21,14 @@ services:
   mailpit:
     image: axllent/mailpit:v1.21.8
     ports:
-      - "1025:1025"
-      - "8025:8025"
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
 
-  backend:
-    build:
-      context: ./src/backend
+  app:
+    build: .
+    image: burndo-app
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     environment:
       DATABASE_URL: postgresql+psycopg://burndo:burndo@postgres:5432/burndo
       CORS_ORIGINS: http://localhost:5173
@@ -45,9 +45,16 @@ services:
     build:
       context: ./src/frontend
     ports:
-      - "5173:5173"
+      - "127.0.0.1:5173:5173"
     depends_on:
-      - backend
+      - app
+
+  # Однократный прогон. Данные тестов пишутся в SQLite в памяти, не в базу приложения.
+  tests:
+    build: .
+    image: burndo-app
+    profiles: ["test"]
+    command: ["python", "-m", "pytest"]
 
 volumes:
   postgres_data:

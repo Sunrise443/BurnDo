@@ -1,12 +1,37 @@
 import { describe, expect, it } from 'vitest'
 
-import { dayKey, fortnightRange, shiftMonth, toLocalInput, toUtcIso, weekRange } from './time.ts'
+import {
+  dayKey,
+  formatDeadline,
+  fortnightRange,
+  fromDeadlineInput,
+  shiftMonth,
+  toDeadlineInput,
+  toLocalInput,
+  toUtcIso,
+  weekRange,
+} from './time.ts'
 
 describe('group timezone', () => {
   it('converts a Moscow wall time to UTC and back', () => {
     const iso = toUtcIso('2026-11-15T10:00', 'Europe/Moscow')
     expect(iso).toBe('2026-11-15T07:00:00.000Z')
     expect(toLocalInput(iso, 'Europe/Moscow')).toBe('2026-11-15T10:00')
+  })
+
+  it('stores a date-only deadline at the end of that day', () => {
+    const payload = fromDeadlineInput('2026-12-20', 'Europe/Moscow')
+    expect(payload.deadline_has_time).toBe(false)
+    expect(payload.deadline).toBe('2026-12-20T20:59:00.000Z')
+    expect(toDeadlineInput(payload.deadline, 'Europe/Moscow', false)).toBe('2026-12-20')
+    expect(formatDeadline(payload.deadline, 'Europe/Moscow', false)).toBe('20 декабря')
+  })
+
+  it('keeps a deadline that includes a clock time', () => {
+    const payload = fromDeadlineInput('2026-12-20T09:00', 'Europe/Moscow')
+    expect(payload.deadline_has_time).toBe(true)
+    expect(payload.deadline).toBe('2026-12-20T06:00:00.000Z')
+    expect(formatDeadline(payload.deadline, 'Europe/Moscow', true)).toContain('09:00')
   })
 
   it('starts the week on Monday in the group timezone', () => {

@@ -12,6 +12,7 @@ export type CalendarLesson = {
   starts_at: string
   ends_at: string
   classroom: string
+  teacher: string
 }
 
 export type CalendarDeadline = {
@@ -21,6 +22,7 @@ export type CalendarDeadline = {
   subject_tag: string
   title: string
   deadline: string
+  deadline_has_time: boolean
 }
 
 export type CalendarData = {

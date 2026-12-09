@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import DateTime, ForeignKey, Index, Integer, String, Text
+from sqlalchemy import Boolean, DateTime, ForeignKey, Index, Integer, String, Text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -26,6 +26,7 @@ class StudyGroupRow(Base):
     invite_code: Mapped[str] = mapped_column(String(32), unique=True)
     timezone: Mapped[str] = mapped_column(String(64))
     head_user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
+    pair_slots: Mapped[str] = mapped_column(Text, default="[]")
 
 
 class SessionRow(Base):
@@ -83,6 +84,7 @@ class TaskRow(Base):
     description: Mapped[str] = mapped_column(Text, default="")
     materials: Mapped[str] = mapped_column(Text, default="")
     deadline: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    deadline_has_time: Mapped[bool] = mapped_column(Boolean, default=True)
     version: Mapped[int] = mapped_column(Integer, default=1)
 
 
@@ -97,4 +99,5 @@ class LessonRow(Base):
     starts_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     ends_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     classroom: Mapped[str] = mapped_column(String(200), default="")
+    teacher: Mapped[str] = mapped_column(String(200), default="")
     version: Mapped[int] = mapped_column(Integer, default=1)

@@ -1,17 +1,22 @@
+import json
 from datetime import UTC, datetime
 
+from app.domain.errors import ValidationError
 from app.domain.models import (
     Lesson,
     Membership,
     MemberView,
+    PairSlot,
     PasswordReset,
     Session,
     StudyGroup,
     Subject,
     Task,
     User,
+    empty_pair_slots,
 )
 from app.domain.roles import Role
+from app.domain.rules import pair_slot
 from app.infrastructure.db.models import (
     LessonRow,
     MembershipRow,
@@ -72,7 +77,42 @@ def group_from_row(row: StudyGroupRow) -> StudyGroup:
         invite_code=row.invite_code,
         timezone=row.timezone,
         head_user_id=row.head_user_id,
+        pair_slots=decode_pair_slots(row.pair_slots),
     )
+
+
+def encode_pair_slots(slots: list[PairSlot | None]) -> str:
+    return json.dumps(
+        [None if slot is None else {"start": slot.start, "end": slot.end} for slot in slots]
+    )
+
+
+def decode_pair_slots(raw: str | None) -> list[PairSlot | None]:
+    slots = empty_pair_slots()
+    if not raw:
+        return slots
+    try:
+        parsed = json.loads(raw)
+    except json.JSONDecodeError:
+        return slots
+    if not isinstance(parsed, list):
+        return slots
+    for index, item in enumerate(parsed[:5]):
+        slots[index] = _stored_slot(item)
+    return slots
+
+
+def _stored_slot(item: object) -> PairSlot | None:
+    if not isinstance(item, dict):
+        return None
+    start = item.get("start")
+    end = item.get("end")
+    if not isinstance(start, str) or not isinstance(end, str):
+        return None
+    try:
+        return pair_slot(start, end)
+    except ValidationError:
+        return None
 
 
 def membership_from_row(row: MembershipRow) -> Membership:
@@ -120,6 +160,7 @@ def task_from_row(row: TaskRow) -> Task:
         description=row.description,
         materials=row.materials,
         deadline=deadline,
+        deadline_has_time=bool(row.deadline_has_time),
         version=row.version,
     )
 
@@ -136,5 +177,6 @@ def lesson_from_row(row: LessonRow) -> Lesson:
         starts_at=starts_at,
         ends_at=ends_at,
         classroom=row.classroom,
+        teacher=row.teacher,
         version=row.version,
     )
