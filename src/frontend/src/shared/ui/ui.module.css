@@ -107,6 +107,7 @@
 .menu {
   display: grid;
   gap: 0.35rem;
+  min-width: 0;
   font-size: 0.92rem;
 }
 
@@ -137,6 +138,19 @@
   text-align: left;
 }
 
+.pickerTriggerCompact {
+  padding: 0.45rem 0.55rem;
+  border-radius: 0.65rem;
+}
+
+.timeValue {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
 .menuTrigger:focus-visible,
 .pickerTrigger:focus-visible,
 .menuItem:focus-visible,
@@ -155,7 +169,8 @@
 }
 
 .menuList,
-.picker {
+.picker,
+.timePicker {
   position: absolute;
   z-index: 30;
   top: calc(100% + 0.35rem);
@@ -176,9 +191,15 @@
 }
 
 .picker.popAbove,
-.menuList.popAbove {
+.menuList.popAbove,
+.timePicker.popAbove {
   top: auto;
   bottom: calc(100% + 0.35rem);
+}
+
+.timePicker.popEnd {
+  left: auto;
+  right: 0;
 }
 
 .menuItem,
@@ -288,6 +309,73 @@
   font: inherit;
   color: var(--text);
   background: var(--input);
+}
+
+.timePicker {
+  width: min(13.75rem, calc(100vw - 1.5rem));
+  box-sizing: border-box;
+  padding: 0.7rem 0.65rem 0.75rem;
+}
+
+.timeReadout {
+  margin-bottom: 0.6rem;
+  text-align: center;
+  font-size: 1.2rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+.timeReadout strong {
+  font-weight: 600;
+}
+
+.timeColumns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.timeColumn + .timeColumn {
+  margin-left: 0.45rem;
+  padding-left: 0.45rem;
+  border-left: 1px solid var(--line);
+}
+
+.timeCaption {
+  display: block;
+  color: var(--muted);
+  font-size: 0.72rem;
+  text-align: center;
+}
+
+.timeList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  margin-top: 0.35rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-snap-type: y proximity;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+.timeList .dayButton {
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  width: 100%;
+  padding: 0;
+  line-height: 1.9rem;
+  scroll-snap-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.timeList::-webkit-scrollbar {
+  width: 0.35rem;
+}
+
+.timeList::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: var(--line-strong);
 }
 
 .proxy {

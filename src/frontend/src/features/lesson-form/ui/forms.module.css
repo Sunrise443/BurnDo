@@ -37,15 +37,14 @@
 }
 
 .pair:focus-visible,
-.linkButton:focus-visible,
-.slot input:focus-visible {
+.linkButton:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
 .clocks {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 0.6rem;
 }
 
@@ -71,17 +70,6 @@
   gap: 0.35rem 0.4rem;
   align-items: center;
   font-size: 0.85rem;
-}
-
-.slot input {
-  width: 100%;
-  box-sizing: border-box;
-  border: 1px solid var(--line-strong);
-  border-radius: 0.65rem;
-  padding: 0.45rem 0.5rem;
-  font: inherit;
-  color: inherit;
-  background: var(--input);
 }
 
 @media (max-width: 560px) {

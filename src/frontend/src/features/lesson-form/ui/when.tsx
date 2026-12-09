@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 
 import { useGroup, type StudyGroup } from "@/entities/group/index.ts";
 import { api, messageOf } from "@/shared/api/index.ts";
-import { TextField, uiStyles } from "@/shared/ui/index.ts";
+import { TimeField, uiStyles } from "@/shared/ui/index.ts";
 
 import {
   emptyPairs,
@@ -134,19 +134,17 @@ export function LessonWhen({
         })}
       </div>
       <div className={styles.clocks}>
-        <TextField
-          type="time"
+        <TimeField
           label="Начало"
           required
           value={start}
-          onChange={(event) => onTime(event.target.value.slice(0, 5), end)}
+          onChange={(next) => onTime(next, end)}
         />
-        <TextField
-          type="time"
+        <TimeField
           label="Окончание"
           required
           value={end}
-          onChange={(event) => onTime(start, event.target.value.slice(0, 5))}
+          onChange={(next) => onTime(start, next)}
         />
       </div>
       {invalidLesson ? (
@@ -166,22 +164,20 @@ export function LessonWhen({
           {drafts.map((draft, index) => (
             <div key={index} className={styles.slot}>
               <span className={styles.slotName}>{index + 1} пара</span>
-              <input
-                type="time"
-                aria-label={`Начало ${index + 1} пары`}
+              <TimeField
+                compact
+                hideLabel
+                label={`Начало ${index + 1} пары`}
                 value={draft.start}
-                onChange={(event) =>
-                  editDraft(index, "start", event.target.value)
-                }
+                onChange={(next) => editDraft(index, "start", next)}
               />
               <span aria-hidden="true">–</span>
-              <input
-                type="time"
-                aria-label={`Окончание ${index + 1} пары`}
+              <TimeField
+                compact
+                hideLabel
+                label={`Окончание ${index + 1} пары`}
                 value={draft.end}
-                onChange={(event) =>
-                  editDraft(index, "end", event.target.value)
-                }
+                onChange={(next) => editDraft(index, "end", next)}
               />
             </div>
           ))}
