@@ -99,7 +99,7 @@ MIT выбрана как простая разрешительная лицен
 | --------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
 | backend   | `src/backend/app/main.py`, команда `uvicorn app.main:app`               | Поднимает FastAPI, проверяет соединение с PostgreSQL, отдаёт `/` и `/health` |
 | frontend  | `src/frontend/src/main.tsx`, команда `npm run dev`                      | Vite отдаёт `index.html`, `main.tsx` монтирует приложение                    |
-| база      | сервис `postgres` в `docker-compose.yml`, образ `postgres:16.14-alpine` | Создаёт базу `burndo` и принимает подключения на порту 5432                  |
+| база      | сервис `postgres` в `docker-compose.yaml`, образ `postgres:16.14-alpine` | Создаёт базу `burndo` и принимает подключения на порту 5432                  |
 
 ### Внешние зависимости и сервисы
 
@@ -123,9 +123,9 @@ MIT выбрана как простая разрешительная лицен
 
 | Переменная                                          | Где задаётся                    | Значение по умолчанию                                      | На что влияет                                                                       |
 | --------------------------------------------------- | ------------------------------- | ---------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `DATABASE_URL`                                      | `docker-compose.yml` или `.env` | `postgresql+psycopg://burndo:burndo@localhost:5432/burndo` | Адрес PostgreSQL                                                                    |
-| `CORS_ORIGINS`                                      | `docker-compose.yml` или `.env` | `http://localhost:5173`                                    | С каких адресов браузеру можно вызывать API                                         |
-| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | `docker-compose.yml`            | `burndo`                                                   | Имя пользователя, пароль и имя базы при первом создании PostgreSQL (БУДЕТ МЕНЯТЬСЯ) |
+| `DATABASE_URL`                                      | `docker-compose.yaml` или `.env` | `postgresql+psycopg://burndo:burndo@localhost:5432/burndo` | Адрес PostgreSQL                                                                    |
+| `CORS_ORIGINS`                                      | `docker-compose.yaml` или `.env` | `http://localhost:5173`                                    | С каких адресов браузеру можно вызывать API                                         |
+| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | `docker-compose.yaml`            | `burndo`                                                   | Имя пользователя, пароль и имя базы при первом создании PostgreSQL (БУДЕТ МЕНЯТЬСЯ) |
 
 У frontend переменных окружения нет
 

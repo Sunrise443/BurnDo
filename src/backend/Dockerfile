@@ -9,9 +9,10 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir "pip==26.1.1" \
  && pip install --no-cache-dir -r requirements.txt
 
-COPY alembic.ini .
+COPY alembic.ini pytest.ini ./
 COPY alembic ./alembic
 COPY app ./app
+COPY tests ./tests
 
 EXPOSE 8000
 
