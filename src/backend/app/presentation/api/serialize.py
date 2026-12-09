@@ -34,6 +34,10 @@ def group_payload(group: GroupView) -> dict[str, object]:
         "name": group.name,
         "timezone": group.timezone,
         "invite_code": group.invite_code,
+        "pair_slots": [
+            None if slot is None else {"start": slot.start, "end": slot.end}
+            for slot in group.pair_slots
+        ],
     }
 
 

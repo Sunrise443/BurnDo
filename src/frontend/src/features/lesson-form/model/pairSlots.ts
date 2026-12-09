@@ -1,11 +1,8 @@
+import type { PairSlot } from '@/entities/group/index.ts'
+
+export type { PairSlot }
+
 export const PAIR_LIMIT = 5
-
-const storageKey = 'burndo-lesson-pairs'
-
-export type PairSlot = {
-  start: string
-  end: string
-}
 
 export function isClock(value: string) {
   return /^([01]\d|2[0-3]):[0-5]\d$/.test(value)
@@ -15,39 +12,21 @@ export function isPairRange(start: string, end: string) {
   return isClock(start) && isClock(end) && start < end
 }
 
-export function readPairs(raw: string | null): Array<PairSlot | null> {
-  const pairs = emptyPairs()
-  if (!raw) return pairs
-  try {
-    const parsed = JSON.parse(raw) as unknown
-    if (!Array.isArray(parsed)) return pairs
-    for (let index = 0; index < PAIR_LIMIT; index += 1) {
-      pairs[index] = asSlot(parsed[index])
-    }
-    return pairs
-  } catch {
-    return emptyPairs()
-  }
-}
-
-export function loadPairs(): Array<PairSlot | null> {
-  try {
-    return readPairs(globalThis.localStorage?.getItem(storageKey) ?? null)
-  } catch {
-    return emptyPairs()
-  }
-}
-
-export function savePairs(pairs: Array<PairSlot | null>) {
-  try {
-    globalThis.localStorage?.setItem(storageKey, JSON.stringify(pairs.slice(0, PAIR_LIMIT)))
-  } catch {
-    return
-  }
-}
-
-function emptyPairs(): Array<PairSlot | null> {
+export function emptyPairs(): Array<PairSlot | null> {
   return Array.from({ length: PAIR_LIMIT }, () => null)
+}
+
+export function normalizePairs(value: unknown): Array<PairSlot | null> {
+  const pairs = emptyPairs()
+  if (!Array.isArray(value)) return pairs
+  for (let index = 0; index < PAIR_LIMIT; index += 1) {
+    pairs[index] = asSlot(value[index])
+  }
+  return pairs
+}
+
+export function samePairs(left: Array<PairSlot | null>, right: Array<PairSlot | null>) {
+  return JSON.stringify(left) === JSON.stringify(right)
 }
 
 function asSlot(value: unknown): PairSlot | null {

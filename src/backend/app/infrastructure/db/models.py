@@ -26,6 +26,7 @@ class StudyGroupRow(Base):
     invite_code: Mapped[str] = mapped_column(String(32), unique=True)
     timezone: Mapped[str] = mapped_column(String(64))
     head_user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
+    pair_slots: Mapped[str] = mapped_column(Text, default="[]")
 
 
 class SessionRow(Base):

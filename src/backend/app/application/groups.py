@@ -1,22 +1,17 @@
-from app.application.access import require_head, require_member
+from app.application.access import require_editor, require_head, require_member
 from app.application.codes import unique_invite_code
 from app.domain.errors import ConflictError, NotFoundError, ValidationError
-from app.domain.models import Actor, GroupView, Membership, MemberView
+from app.domain.models import Actor, GroupView, Membership, MemberView, StudyGroup
 from app.domain.ports import TokenFactory, UnitOfWork
 from app.domain.roles import Role
-from app.domain.rules import clean_name, require_timezone
+from app.domain.rules import clean_name, require_pair_slots, require_timezone
 
 
 def current_group(uow: UnitOfWork, actor: Actor) -> GroupView:
     group_id, role = require_member(actor)
     group = _group(uow, group_id)
     invite_code = group.invite_code if role is Role.HEAD else None
-    return GroupView(
-        id=group.id,
-        name=group.name,
-        timezone=group.timezone,
-        invite_code=invite_code,
-    )
+    return _view(group, invite_code)
 
 
 def update_group(
@@ -33,12 +28,21 @@ def update_group(
         group.timezone = require_timezone(timezone)
     uow.groups.save(group)
     uow.commit()
-    return GroupView(
-        id=group.id,
-        name=group.name,
-        timezone=group.timezone,
-        invite_code=group.invite_code,
-    )
+    return _view(group, group.invite_code)
+
+
+def update_pair_slots(
+    uow: UnitOfWork,
+    actor: Actor,
+    *,
+    pair_slots: list[tuple[str, str] | None],
+) -> GroupView:
+    group = _group(uow, require_editor(actor))
+    group.pair_slots = require_pair_slots(pair_slots)
+    uow.groups.save(group)
+    uow.commit()
+    invite_code = group.invite_code if actor.role is Role.HEAD else None
+    return _view(group, invite_code)
 
 
 def rotate_invite(uow: UnitOfWork, tokens: TokenFactory, actor: Actor) -> GroupView:
@@ -46,12 +50,7 @@ def rotate_invite(uow: UnitOfWork, tokens: TokenFactory, actor: Actor) -> GroupV
     group.invite_code = unique_invite_code(uow, tokens)
     uow.groups.save(group)
     uow.commit()
-    return GroupView(
-        id=group.id,
-        name=group.name,
-        timezone=group.timezone,
-        invite_code=group.invite_code,
-    )
+    return _view(group, group.invite_code)
 
 
 def join_group(uow: UnitOfWork, actor: Actor, code: str) -> None:
@@ -122,6 +121,16 @@ def unassign_deputy(uow: UnitOfWork, actor: Actor, user_id: int) -> None:
     membership.role = Role.STUDENT
     uow.memberships.save(membership)
     uow.commit()
+
+
+def _view(group: StudyGroup, invite_code: str | None) -> GroupView:
+    return GroupView(
+        id=group.id,
+        name=group.name,
+        timezone=group.timezone,
+        invite_code=invite_code,
+        pair_slots=list(group.pair_slots),
+    )
 
 
 def _group(uow: UnitOfWork, group_id: int):

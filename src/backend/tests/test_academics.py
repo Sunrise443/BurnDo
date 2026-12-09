@@ -433,5 +433,75 @@ def test_lesson_stores_place_teacher_and_linked_task(client):
     assert inherited.json()["teacher"] == "Петров"
 
 
+def test_editors_store_pair_slots_on_the_group(client):
+    _head(client)
+    empty = [None, None, None, None, None]
+    assert client.get("/groups/current").json()["pair_slots"] == empty
+
+    saved = client.put(
+        "/groups/current/pairs",
+        json={
+            "pair_slots": [
+                {"start": "08:30", "end": "10:05"},
+                None,
+                {"start": "12:00", "end": "13:35"},
+                None,
+                None,
+            ]
+        },
+    )
+    assert saved.status_code == 200
+    assert saved.json()["pair_slots"] == [
+        {"start": "08:30", "end": "10:05"},
+        None,
+        {"start": "12:00", "end": "13:35"},
+        None,
+        None,
+    ]
+
+    code = client.get("/groups/current").json()["invite_code"]
+    student = _join(client.app, "pairs-student@example.com", code)
+    assert student.get("/groups/current").json()["pair_slots"][0] == {"start": "08:30", "end": "10:05"}
+    denied = student.put(
+        "/groups/current/pairs",
+        json={"pair_slots": [None, None, None, None, None]},
+    )
+    assert denied.status_code == 403
+
+    student_id = student.get("/me").json()["id"]
+    assert client.post(f"/groups/members/{student_id}/deputy").status_code == 204
+    cleared = student.put(
+        "/groups/current/pairs",
+        json={
+            "pair_slots": [
+                {"start": "08:30", "end": "10:05"},
+                {"start": "10:15", "end": "11:50"},
+                None,
+                None,
+                None,
+            ]
+        },
+    )
+    assert cleared.status_code == 200
+    assert cleared.json()["invite_code"] is None
+    assert client.get("/groups/current").json()["pair_slots"][1] == {"start": "10:15", "end": "11:50"}
+
+    invalid = client.put(
+        "/groups/current/pairs",
+        json={
+            "pair_slots": [
+                {"start": "18:00", "end": "17:00"},
+                None,
+                None,
+                None,
+                None,
+            ]
+        },
+    )
+    assert invalid.status_code == 422
+    assert client.get("/groups/current").json()["pair_slots"][0] == {"start": "08:30", "end": "10:05"}
+    student.__exit__(None, None, None)
+
+
 def _moment(value: str) -> datetime:
     return datetime.fromisoformat(value)

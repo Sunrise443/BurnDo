@@ -10,6 +10,7 @@ from app.presentation.api.deps import (
 )
 from app.presentation.api.schemas import (
     GroupUpdateIn,
+    PairSlotsIn,
     JoinIn,
     LessonIn,
     LessonUpdateIn,
@@ -186,6 +187,23 @@ def update_group(
             _actor(services, request),
             name=body.name,
             timezone=body.timezone,
+        )
+    )
+
+
+@router.put("/groups/current/pairs")
+def update_pair_slots(
+    body: PairSlotsIn,
+    request: Request,
+    services: Services = Depends(get_services),
+) -> dict[str, object]:
+    return group_payload(
+        groups.update_pair_slots(
+            services.uow,
+            _actor(services, request),
+            pair_slots=[
+                None if item is None else (item.start, item.end) for item in body.pair_slots
+            ],
         )
     )
 

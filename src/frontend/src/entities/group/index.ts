@@ -1,1 +1,1 @@
-export { useGroup, useMembers, type Member, type StudyGroup } from './api/index.ts'
+export { useGroup, useMembers, type Member, type PairSlot, type StudyGroup } from './api/index.ts'

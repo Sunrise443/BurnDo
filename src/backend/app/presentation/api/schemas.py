@@ -49,6 +49,15 @@ class GroupUpdateIn(BaseModel):
     timezone: str | None = Field(default=None, max_length=64)
 
 
+class PairSlotIn(BaseModel):
+    start: str = Field(min_length=5, max_length=5)
+    end: str = Field(min_length=5, max_length=5)
+
+
+class PairSlotsIn(BaseModel):
+    pair_slots: list[PairSlotIn | None] = Field(min_length=5, max_length=5)
+
+
 class SubjectIn(BaseModel):
     name: str = Field(min_length=1, max_length=200)
     tag: str = Field(default="", max_length=50)

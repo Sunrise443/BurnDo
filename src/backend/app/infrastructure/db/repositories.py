@@ -19,6 +19,7 @@ from app.domain.models import (
 )
 from app.domain.roles import Role
 from app.infrastructure.db.mappers import (
+    encode_pair_slots,
     group_from_row,
     lesson_from_row,
     member_view,
@@ -149,6 +150,7 @@ class GroupStore:
             invite_code=group.invite_code,
             timezone=group.timezone,
             head_user_id=group.head_user_id,
+            pair_slots=encode_pair_slots(group.pair_slots),
         )
         self._session.add(row)
         self._session.flush()
@@ -173,6 +175,7 @@ class GroupStore:
         row.invite_code = group.invite_code
         row.timezone = group.timezone
         row.head_user_id = group.head_user_id
+        row.pair_slots = encode_pair_slots(group.pair_slots)
 
 
 class MembershipStore:

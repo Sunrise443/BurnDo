@@ -1,18 +1,19 @@
 import { describe, expect, it } from 'vitest'
 
-import { isPairRange, readPairs } from './pairSlots.ts'
+import { isPairRange, normalizePairs } from './pairSlots.ts'
 
 describe('lesson pair slots', () => {
   it('keeps up to five valid ranges', () => {
-    const raw = JSON.stringify([
-      { start: '08:30', end: '10:05' },
-      { start: '10:15', end: '11:50' },
-      { start: '12:00', end: '12:00' },
-      { start: '18:00', end: '17:00' },
-      null,
-      { start: '19:00', end: '20:00' },
-    ])
-    expect(readPairs(raw)).toEqual([
+    expect(
+      normalizePairs([
+        { start: '08:30', end: '10:05' },
+        { start: '10:15', end: '11:50' },
+        { start: '12:00', end: '12:00' },
+        { start: '18:00', end: '17:00' },
+        null,
+        { start: '19:00', end: '20:00' },
+      ]),
+    ).toEqual([
       { start: '08:30', end: '10:05' },
       { start: '10:15', end: '11:50' },
       null,
@@ -22,8 +23,8 @@ describe('lesson pair slots', () => {
   })
 
   it('ignores a broken stored list', () => {
-    expect(readPairs('not-json')).toEqual([null, null, null, null, null])
-    expect(readPairs(null)).toEqual([null, null, null, null, null])
+    expect(normalizePairs('not-json')).toEqual([null, null, null, null, null])
+    expect(normalizePairs(null)).toEqual([null, null, null, null, null])
   })
 
   it('accepts only a later end on the same day', () => {

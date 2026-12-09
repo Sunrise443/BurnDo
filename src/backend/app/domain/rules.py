@@ -1,8 +1,12 @@
+import re
 from datetime import UTC, date, datetime, timedelta
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from app.domain.errors import ValidationError
-from app.domain.models import Task
+from app.domain.models import PairSlot, Task
+
+_CLOCK = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
+_PAIR_COUNT = 5
 
 
 def clean_name(value: str, *, empty_message: str) -> str:
@@ -22,6 +26,18 @@ def require_timezone(name: str) -> str:
     except ZoneInfoNotFoundError as error:
         raise ValidationError("Неизвестный часовой пояс") from error
     return name
+
+
+def pair_slot(start: str, end: str) -> PairSlot:
+    if _CLOCK.fullmatch(start) is None or _CLOCK.fullmatch(end) is None or start >= end:
+        raise ValidationError("Укажите время пары от начала к окончанию")
+    return PairSlot(start=start, end=end)
+
+
+def require_pair_slots(slots: list[tuple[str, str] | None]) -> list[PairSlot | None]:
+    if len(slots) != _PAIR_COUNT:
+        raise ValidationError("Нужно передать пять пар")
+    return [None if item is None else pair_slot(item[0], item[1]) for item in slots]
 
 
 def require_interval(starts_at: datetime, ends_at: datetime) -> None:
