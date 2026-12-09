@@ -2,6 +2,10 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import { useCalendar, type CalendarDeadline, type CalendarLesson } from '@/entities/calendar/index.ts'
+import { useLesson } from '@/entities/lesson/index.ts'
+import type { Subject } from '@/entities/subject/index.ts'
+import type { Task } from '@/entities/task/index.ts'
+import { DeleteLessonButton, LessonForm } from '@/features/lesson-form/index.ts'
 import { dayKey, formatDateTime, formatDay, fortnightRange, monthRange, shiftAnchor, shiftMonth, toUtcIso } from '@/shared/lib/index.ts'
 import { Button } from '@/shared/ui/index.ts'
 
@@ -11,10 +15,20 @@ const weekdays = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс']
 const weekdayLong = ['понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота', 'воскресенье']
 
 type Selection =
-  | { kind: 'lesson'; id: number; title: string; subjectId: number; taskId: number | null; when: string; place: string }
+  | { kind: 'lesson'; id: number }
   | { kind: 'deadline'; id: number; title: string; subjectId: number; subjectTag: string; when: string }
 
-export function CalendarBoard({ timeZone }: { timeZone: string }) {
+export function CalendarBoard({
+  timeZone,
+  editable,
+  subjects,
+  tasks,
+}: {
+  timeZone: string
+  editable: boolean
+  subjects: Subject[] | undefined
+  tasks: Task[] | undefined
+}) {
   const [mode, setMode] = useState<'week' | 'month'>('week')
   const [anchor, setAnchor] = useState(() => new Date())
   const [selected, setSelected] = useState<Selection | null>(null)
@@ -25,6 +39,10 @@ export function CalendarBoard({ timeZone }: { timeZone: string }) {
   const period = mode === 'month' ? capitalize(month.label) : formatSpan(fortnight.days, timeZone)
   const lessonsByDay = groupByDay(calendar.data?.lessons ?? [], (lesson) => dayKey(lesson.starts_at, timeZone))
   const deadlinesByDay = groupByDay(calendar.data?.deadlines ?? [], (deadline) => dayKey(deadline.deadline, timeZone))
+  const openLesson =
+    selected?.kind === 'lesson'
+      ? (calendar.data?.lessons.find((lesson) => lesson.id === selected.id) ?? null)
+      : null
 
   function step(direction: -1 | 1) {
     setAnchor((current) =>
@@ -78,17 +96,7 @@ export function CalendarBoard({ timeZone }: { timeZone: string }) {
                       key={`lesson-${lesson.id}`}
                       type="button"
                       className={styles.lesson}
-                      onClick={() =>
-                        setSelected({
-                          kind: 'lesson',
-                          id: lesson.id,
-                          title: lesson.subject_name,
-                          subjectId: lesson.subject_id,
-                          taskId: lesson.task_id,
-                          when: `${formatDateTime(lesson.starts_at, timeZone)} – ${formatDateTime(lesson.ends_at, timeZone)}`,
-                          place: lesson.classroom,
-                        })
-                      }
+                      onClick={() => setSelected({ kind: 'lesson', id: lesson.id })}
                     >
                       {lesson.subject_name}
                     </button>
@@ -136,17 +144,7 @@ export function CalendarBoard({ timeZone }: { timeZone: string }) {
                     type="button"
                     className={styles.monthTag}
                     title={lesson.subject_name}
-                    onClick={() =>
-                      setSelected({
-                        kind: 'lesson',
-                        id: lesson.id,
-                        title: lesson.subject_name,
-                        subjectId: lesson.subject_id,
-                        taskId: lesson.task_id,
-                        when: `${formatDateTime(lesson.starts_at, timeZone)} – ${formatDateTime(lesson.ends_at, timeZone)}`,
-                        place: lesson.classroom,
-                      })
-                    }
+                    onClick={() => setSelected({ kind: 'lesson', id: lesson.id })}
                   >
                     {subjectTag(lesson)}
                   </button>
@@ -176,22 +174,61 @@ export function CalendarBoard({ timeZone }: { timeZone: string }) {
           })}
         </div>
       )}
-      {selected ? (
+      {selected?.kind === 'deadline' ? (
         <article className={styles.details}>
           <h3>
-            {selected.kind === 'deadline' ? <span className={styles.badge}>{selected.subjectTag}</span> : null}
+            <span className={styles.badge}>{selected.subjectTag}</span>
             {selected.title}
           </h3>
           <p>{selected.when}</p>
-          {selected.kind === 'lesson' && selected.place ? <p>{selected.place}</p> : null}
           <Link to={`/subjects/${selected.subjectId}`}>К предмету</Link>
-          {selected.kind === 'lesson' && selected.taskId ? (
-            <Link to={`/tasks/${selected.taskId}`}>К заданию</Link>
+          <Link to={`/tasks/${selected.id}`}>К заданию</Link>
+        </article>
+      ) : null}
+      {openLesson ? (
+        <article className={styles.details}>
+          <h3>{openLesson.subject_name}</h3>
+          <p>
+            {formatDateTime(openLesson.starts_at, timeZone)} – {formatDateTime(openLesson.ends_at, timeZone)}
+          </p>
+          {openLesson.classroom ? <p>{openLesson.classroom}</p> : null}
+          <Link to={`/subjects/${openLesson.subject_id}`}>К предмету</Link>
+          {openLesson.task_id ? <Link to={`/tasks/${openLesson.task_id}`}>К заданию</Link> : null}
+          {editable && subjects && tasks ? (
+            <LessonEditor
+              lessonId={openLesson.id}
+              subjects={subjects}
+              tasks={tasks}
+              timeZone={timeZone}
+              onDeleted={() => setSelected(null)}
+            />
           ) : null}
-          {selected.kind === 'deadline' ? <Link to={`/tasks/${selected.id}`}>К заданию</Link> : null}
         </article>
       ) : null}
     </section>
+  )
+}
+
+function LessonEditor({
+  lessonId,
+  subjects,
+  tasks,
+  timeZone,
+  onDeleted,
+}: {
+  lessonId: number
+  subjects: Subject[]
+  tasks: Task[]
+  timeZone: string
+  onDeleted: () => void
+}) {
+  const lesson = useLesson(lessonId)
+  if (!lesson.data) return <p>Загрузка занятия…</p>
+  return (
+    <div className={styles.editor}>
+      <LessonForm key={lesson.data.id} subjects={subjects} tasks={tasks} timeZone={timeZone} lesson={lesson.data} />
+      <DeleteLessonButton lessonId={lesson.data.id} onDeleted={onDeleted} />
+    </div>
   )
 }
 
