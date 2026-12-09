@@ -26,12 +26,14 @@ export function DateTimeField({
   onChange,
   required = false,
   kind = 'datetime',
+  timeOptional = false,
 }: {
   label: string
   value: string
   onChange: (value: string) => void
   required?: boolean
   kind?: 'date' | 'datetime'
+  timeOptional?: boolean
 }) {
   const [open, setOpen] = useState(false)
   const [above, setAbove] = useState(false)
@@ -42,8 +44,9 @@ export function DateTimeField({
     const base = parsed ?? todayParts()
     return { year: base.year, month: base.month }
   })
-  const [hour, setHour] = useState(parsed?.hour ?? '09')
-  const [minute, setMinute] = useState(parsed?.minute ?? '00')
+  const initialClock = clockFrom(value, kind, timeOptional)
+  const [hour, setHour] = useState(initialClock.hour)
+  const [minute, setMinute] = useState(initialClock.minute)
 
   useEffect(() => {
     if (!open) return
@@ -66,9 +69,10 @@ export function DateTimeField({
     const rect = trigger?.getBoundingClientRect()
     setAbove(rect ? window.innerHeight - rect.bottom < 460 : false)
     const current = parseValue(value, kind) ?? todayParts()
+    const clock = clockFrom(value, kind, timeOptional)
     setCursor({ year: current.year, month: current.month })
-    setHour(parseValue(value, kind)?.hour ?? hour)
-    setMinute(parseValue(value, kind)?.minute ?? minute)
+    setHour(clock.hour)
+    setMinute(clock.minute)
     setOpen(true)
   }
 
@@ -78,19 +82,35 @@ export function DateTimeField({
       setOpen(false)
       return
     }
+    if (timeOptional && hour === '') {
+      onChange(day)
+      return
+    }
     onChange(commit(day, hour, minute))
   }
 
   function changeHour(next: string) {
     const digits = digitsWithin(next, 23)
+    const nextMinute = timeOptional && digits === '' ? '' : minute
     setHour(digits)
-    if (parsed) onChange(commit(ymd(parsed), digits, minute))
+    if (nextMinute !== minute) setMinute(nextMinute)
+    writeClock(digits, nextMinute)
   }
 
   function changeMinute(next: string) {
     const digits = digitsWithin(next, 59)
     setMinute(digits)
-    if (parsed) onChange(commit(ymd(parsed), hour, digits))
+    writeClock(hour, digits)
+  }
+
+  function writeClock(nextHour: string, nextMinute: string) {
+    if (!parsed || kind === 'date') return
+    const day = ymd(parsed)
+    if (timeOptional && nextHour === '') {
+      onChange(day)
+      return
+    }
+    onChange(commit(day, nextHour, nextMinute))
   }
 
   const cells = monthCells(cursor.year, cursor.month)
@@ -114,7 +134,7 @@ export function DateTimeField({
           aria-expanded={open}
           onClick={() => (open ? setOpen(false) : openPicker())}
         >
-          <span className={parsed ? undefined : styles.placeholder}>{formatTrigger(value, kind)}</span>
+          <span className={parsed ? undefined : styles.placeholder}>{formatTrigger(value, kind, timeOptional)}</span>
           <span className={styles.chevron} aria-hidden="true">
             ▾
           </span>
@@ -167,11 +187,21 @@ export function DateTimeField({
               <div className={styles.timeRow}>
                 <label>
                   Часы
-                  <input inputMode="numeric" value={hour} onChange={(event) => changeHour(event.target.value)} />
+                  <input
+                    inputMode="numeric"
+                    placeholder={timeOptional ? '—' : undefined}
+                    value={hour}
+                    onChange={(event) => changeHour(event.target.value)}
+                  />
                 </label>
                 <label>
                   Минуты
-                  <input inputMode="numeric" value={minute} onChange={(event) => changeMinute(event.target.value)} />
+                  <input
+                    inputMode="numeric"
+                    placeholder={timeOptional ? '—' : undefined}
+                    value={minute}
+                    onChange={(event) => changeMinute(event.target.value)}
+                  />
                 </label>
               </div>
             ) : null}
@@ -186,16 +216,16 @@ function capitalize(value: string) {
   return value ? value.charAt(0).toLocaleUpperCase('ru-RU') + value.slice(1) : value
 }
 
-function formatTrigger(value: string, kind: 'date' | 'datetime') {
+function formatTrigger(value: string, kind: 'date' | 'datetime', timeOptional: boolean) {
   const parsed = parseValue(value, kind)
-  if (!parsed) return kind === 'date' ? 'Выберите дату' : 'Выберите дату и время'
+  if (!parsed) return kind === 'date' || timeOptional ? 'Выберите дату' : 'Выберите дату и время'
   const label = new Intl.DateTimeFormat('ru-RU', {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
     timeZone: 'UTC',
   }).format(new Date(Date.UTC(parsed.year, parsed.month - 1, parsed.day, 12)))
-  if (kind === 'date') return label
+  if (kind === 'date' || !parsed.hour) return label
   return `${label}, ${parsed.hour}:${parsed.minute}`
 }
 
@@ -203,15 +233,22 @@ function parseValue(value: string, kind: 'date' | 'datetime'): Parts | null {
   const match =
     kind === 'date'
       ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(value)
-      : /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(value)
+      : /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?$/.exec(value)
   if (!match) return null
   return {
     year: Number(match[1]),
     month: Number(match[2]),
     day: Number(match[3]),
-    hour: match[4] ?? '09',
-    minute: match[5] ?? '00',
+    hour: match[4] ?? '',
+    minute: match[5] ?? '',
   }
+}
+
+function clockFrom(value: string, kind: 'date' | 'datetime', timeOptional: boolean) {
+  const parsed = parseValue(value, kind)
+  if (parsed?.hour) return { hour: parsed.hour, minute: parsed.minute }
+  if (timeOptional || kind === 'date') return { hour: '', minute: '' }
+  return { hour: '09', minute: '00' }
 }
 
 function todayParts(): Parts {

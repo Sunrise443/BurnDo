@@ -160,6 +160,7 @@ def task_from_row(row: TaskRow) -> Task:
         description=row.description,
         materials=row.materials,
         deadline=deadline,
+        deadline_has_time=bool(row.deadline_has_time),
         version=row.version,
     )
 

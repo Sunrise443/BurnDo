@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 
 import { useUpcomingTasks } from '@/entities/task/index.ts'
-import { formatDateTime } from '@/shared/lib/index.ts'
+import { formatDeadline } from '@/shared/lib/index.ts'
 
 import styles from './deadlines.module.css'
 
@@ -15,7 +15,7 @@ export function DeadlineList({ timeZone }: { timeZone: string }) {
         <li key={task.id}>
           <Link to={`/tasks/${task.id}`}>{task.title}</Link>
           <span>{task.subject_name}</span>
-          <time>{formatDateTime(task.deadline, timeZone)}</time>
+          <time>{formatDeadline(task.deadline, timeZone, task.deadline_has_time)}</time>
         </li>
       ))}
     </ul>

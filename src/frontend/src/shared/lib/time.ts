@@ -16,6 +16,28 @@ export function toLocalInput(iso: string, timeZone: string): string {
   return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`
 }
 
+export function toDeadlineInput(iso: string, timeZone: string, hasTime: boolean): string {
+  const local = toLocalInput(iso, timeZone)
+  return hasTime ? local : local.slice(0, 10)
+}
+
+export function fromDeadlineInput(localValue: string, timeZone: string) {
+  const hasTime = localValue.includes('T')
+  return {
+    deadline: toUtcIso(hasTime ? localValue : `${localValue}T23:59`, timeZone),
+    deadline_has_time: hasTime,
+  }
+}
+
+export function formatDeadline(iso: string, timeZone: string, hasTime: boolean): string {
+  if (hasTime) return formatDateTime(iso, timeZone)
+  return new Intl.DateTimeFormat('ru-RU', {
+    timeZone,
+    day: 'numeric',
+    month: 'long',
+  }).format(new Date(iso))
+}
+
 export function formatDateTime(iso: string, timeZone: string): string {
   return new Intl.DateTimeFormat('ru-RU', {
     timeZone,

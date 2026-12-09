@@ -6,7 +6,7 @@ import { useLesson } from '@/entities/lesson/index.ts'
 import type { Subject } from '@/entities/subject/index.ts'
 import type { Task } from '@/entities/task/index.ts'
 import { DeleteLessonButton, LessonForm } from '@/features/lesson-form/index.ts'
-import { dayKey, formatClock, formatDate, formatDateTime, formatDay, fortnightRange, monthRange, shiftAnchor, shiftMonth, toUtcIso } from '@/shared/lib/index.ts'
+import { dayKey, formatClock, formatDate, formatDeadline, formatDay, fortnightRange, monthRange, shiftAnchor, shiftMonth, toUtcIso } from '@/shared/lib/index.ts'
 import { Button } from '@/shared/ui/index.ts'
 
 import styles from './calendar.module.css'
@@ -113,7 +113,7 @@ export function CalendarBoard({
                           title: deadline.title,
                           subjectId: deadline.subject_id,
                           subjectTag: subjectTag(deadline),
-                          when: formatDateTime(deadline.deadline, timeZone),
+                          when: formatDeadline(deadline.deadline, timeZone, deadline.deadline_has_time),
                         })
                       }
                     >
@@ -162,7 +162,7 @@ export function CalendarBoard({
                         title: deadline.title,
                         subjectId: deadline.subject_id,
                         subjectTag: subjectTag(deadline),
-                        when: formatDateTime(deadline.deadline, timeZone),
+                        when: formatDeadline(deadline.deadline, timeZone, deadline.deadline_has_time),
                       })
                     }
                   >

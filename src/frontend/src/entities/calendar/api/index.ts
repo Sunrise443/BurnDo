@@ -22,6 +22,7 @@ export type CalendarDeadline = {
   subject_tag: string
   title: string
   deadline: string
+  deadline_has_time: boolean
 }
 
 export type CalendarData = {

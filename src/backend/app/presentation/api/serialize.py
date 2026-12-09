@@ -77,6 +77,7 @@ def task_payload(task: Task, subject_name: str, subject_tag: str = "") -> dict[s
         "description": task.description,
         "materials": task.materials,
         "deadline": _iso(task.deadline),
+        "deadline_has_time": task.deadline_has_time,
         "version": task.version,
     }
 

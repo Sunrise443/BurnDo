@@ -6,7 +6,7 @@ import { useMe } from "@/entities/session/index.ts";
 import { useSubjects } from "@/entities/subject/index.ts";
 import { useTasks, type Task } from "@/entities/task/index.ts";
 import { TaskForm } from "@/features/task-form/index.ts";
-import { formatDateTime } from "@/shared/lib/index.ts";
+import { formatDeadline } from "@/shared/lib/index.ts";
 import { canEditAcademic } from "@/shared/model/index.ts";
 import { Button, SelectMenu, uiStyles } from "@/shared/ui/index.ts";
 
@@ -56,7 +56,7 @@ export function TaskListPage() {
             <Link to={`/tasks/${task.id}`}>{task.title}</Link>
           </h3>
           <p>{task.subject_name}</p>
-          <p>{formatDateTime(task.deadline, timeZone)}</p>
+          <p>{formatDeadline(task.deadline, timeZone, task.deadline_has_time)}</p>
         </article>
       ))}
       {canEditAcademic(me.data?.role) && subjects.data?.length ? (

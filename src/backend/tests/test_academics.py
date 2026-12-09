@@ -110,6 +110,51 @@ def test_calendar_shows_lesson_and_deadline_the_same_way(client):
     peer.__exit__(None, None, None)
 
 
+def test_task_deadline_time_can_be_omitted(client):
+    _head(client)
+    subject_id = client.post("/subjects", json={"name": "Физика"}).json()["id"]
+    created = client.post(
+        "/tasks",
+        json={
+            "subject_id": subject_id,
+            "title": "Реферат",
+            "deadline": "2026-12-20T20:59:00+00:00",
+            "deadline_has_time": False,
+        },
+    )
+    assert created.status_code == 201
+    body = created.json()
+    assert body["deadline_has_time"] is False
+    assert body["deadline"].startswith("2026-12-20T20:59:00")
+    assert client.get("/tasks").json()[0]["deadline_has_time"] is False
+    window = {"from": "2026-12-20T00:00:00+00:00", "to": "2026-12-21T00:00:00+00:00"}
+    calendar = client.get("/calendar", params=window).json()
+    assert calendar["deadlines"][0]["title"] == "Реферат"
+    assert calendar["deadlines"][0]["deadline_has_time"] is False
+    updated = client.put(
+        f"/tasks/{body['id']}",
+        json={
+            "subject_id": subject_id,
+            "title": "Реферат",
+            "deadline": "2026-12-20T06:00:00+00:00",
+            "deadline_has_time": True,
+            "version": body["version"],
+        },
+    )
+    assert updated.status_code == 200
+    assert updated.json()["deadline_has_time"] is True
+    timed = client.post(
+        "/tasks",
+        json={
+            "subject_id": subject_id,
+            "title": "Контрольная",
+            "deadline": "2026-12-01T09:00:00+00:00",
+        },
+    )
+    assert timed.status_code == 201
+    assert timed.json()["deadline_has_time"] is True
+
+
 def test_upcoming_deadlines_skip_the_past(client, clock):
     _head(client)
     subject_id = client.post("/subjects", json={"name": "Литература"}).json()["id"]

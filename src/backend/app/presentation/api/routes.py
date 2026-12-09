@@ -373,6 +373,7 @@ def create_task(
         description=body.description,
         materials=body.materials,
         deadline=body.deadline,
+        deadline_has_time=body.deadline_has_time,
     )
     return task_view_payload(view)
 
@@ -403,6 +404,7 @@ def update_task(
         description=body.description,
         materials=body.materials,
         deadline=body.deadline,
+        deadline_has_time=body.deadline_has_time,
     )
     return task_view_payload(view)
 

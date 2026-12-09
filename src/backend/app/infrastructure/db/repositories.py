@@ -322,6 +322,7 @@ class TaskStore:
             description=task.description,
             materials=task.materials,
             deadline=task.deadline,
+            deadline_has_time=task.deadline_has_time,
             version=task.version,
         )
         self._session.add(row)
@@ -380,6 +381,7 @@ class TaskStore:
                 description=task.description,
                 materials=task.materials,
                 deadline=task.deadline,
+                deadline_has_time=task.deadline_has_time,
                 version=task.version,
             )
         )

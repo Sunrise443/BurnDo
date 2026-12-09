@@ -81,6 +81,7 @@ class Task:
     description: str
     materials: str
     deadline: datetime
+    deadline_has_time: bool = True
     version: int = 1
     id: int = 0
 

@@ -79,6 +79,7 @@ class TaskIn(BaseModel):
     description: str = ""
     materials: str = ""
     deadline: AwareDatetime
+    deadline_has_time: bool = True
 
 
 class TaskUpdateIn(TaskIn):
