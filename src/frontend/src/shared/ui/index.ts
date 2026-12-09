@@ -1,5 +1,5 @@
 export { Button } from './Button.tsx'
-export { DateTimeField } from './DateTimeField.tsx'
+export { DateField, DateTimeField } from './DateTimeField.tsx'
 export { ConfirmDialog, Notice } from './feedback.tsx'
 export { CheckField, TextArea, TextField } from './fields.tsx'
 export { ThemeToggle } from './ThemeToggle.tsx'

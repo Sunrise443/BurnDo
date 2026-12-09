@@ -6,7 +6,9 @@ import type { Subject } from '@/entities/subject/index.ts'
 import type { Task } from '@/entities/task/index.ts'
 import { api, isVersionConflict, messageOf, versionConflictNotice } from '@/shared/api/index.ts'
 import { toLocalInput, toUtcIso } from '@/shared/lib/index.ts'
-import { Button, CheckField, DateTimeField, Notice, SelectMenu, TextField, uiStyles } from '@/shared/ui/index.ts'
+import { Button, CheckField, DateField, Notice, SelectMenu, TextField, uiStyles } from '@/shared/ui/index.ts'
+
+import { LessonWhen } from './when.tsx'
 
 export function LessonForm({
   subjects,
@@ -22,11 +24,10 @@ export function LessonForm({
   onSaved?: () => void
 }) {
   const queryClient = useQueryClient()
-  const [values, setValues] = useState<LessonInput>({
+  const [when, setWhen] = useState(() => whenFromLesson(lesson, timeZone))
+  const [values, setValues] = useState<Omit<LessonInput, 'starts_at' | 'ends_at'>>({
     subject_id: lesson?.subject_id ?? subjects[0]?.id ?? 0,
     task_id: lesson?.task_id ?? null,
-    starts_at: lesson ? toLocalInput(lesson.starts_at, timeZone) : '',
-    ends_at: lesson ? toLocalInput(lesson.ends_at, timeZone) : '',
     classroom: lesson?.classroom ?? '',
     teacher: lesson?.teacher || subjects.find((subject) => subject.id === lesson?.subject_id)?.teacher || subjects[0]?.teacher || '',
   })
@@ -41,8 +42,8 @@ export function LessonForm({
       const payload = {
         subject_id: Number(values.subject_id),
         task_id: values.task_id ? Number(values.task_id) : null,
-        starts_at: toUtcIso(values.starts_at, timeZone),
-        ends_at: toUtcIso(values.ends_at, timeZone),
+        starts_at: toUtcIso(`${when.date}T${when.start}`, timeZone),
+        ends_at: toUtcIso(`${when.date}T${when.end}`, timeZone),
         classroom: values.classroom,
         teacher: values.teacher,
         repeat_biweekly: repeat,
@@ -64,11 +65,10 @@ export function LessonForm({
     onError: (reason) => {
       if (isVersionConflict(reason)) {
         const current = reason.current as unknown as Lesson
+        setWhen(whenFromLesson(current, timeZone))
         setValues({
           subject_id: current.subject_id,
           task_id: current.task_id,
-          starts_at: toLocalInput(current.starts_at, timeZone),
-          ends_at: toLocalInput(current.ends_at, timeZone),
           classroom: current.classroom,
           teacher: current.teacher,
         })
@@ -86,6 +86,17 @@ export function LessonForm({
       className={uiStyles.stack}
       onSubmit={(event) => {
         event.preventDefault()
+        if (!when.date || !when.start || !when.end) {
+          setNotice(null)
+          setError('Укажите дату и время занятия')
+          return
+        }
+        if (when.start >= when.end) {
+          setNotice(null)
+          setError('Окончание должно быть позже начала')
+          return
+        }
+        setError(null)
         mutation.mutate()
       }}
     >
@@ -116,8 +127,17 @@ export function LessonForm({
           }))
         }
       />
-      <DateTimeField label="Дата и время начала" required value={values.starts_at} onChange={(next) => setValues((current) => ({ ...current, starts_at: next }))} />
-      <DateTimeField label="Дата и время окончания" required value={values.ends_at} onChange={(next) => setValues((current) => ({ ...current, ends_at: next }))} />
+      <DateField
+        label="Дата"
+        required
+        value={when.date}
+        onChange={(next) => setWhen((current) => ({ ...current, date: next }))}
+      />
+      <LessonWhen
+        start={when.start}
+        end={when.end}
+        onTime={(start, end) => setWhen((current) => ({ ...current, start, end }))}
+      />
       <TextField label="Место" value={values.classroom} onChange={(event) => setValues((current) => ({ ...current, classroom: event.target.value }))} />
       <TextField label="Преподаватель" value={values.teacher} onChange={(event) => setValues((current) => ({ ...current, teacher: event.target.value }))} />
       <CheckField label="Повторять каждые 2 недели" checked={repeat} onChange={setRepeat} />
@@ -128,7 +148,7 @@ export function LessonForm({
             label="Повторять до"
             required
             value={repeatUntil}
-            min={repeatFloor(values.starts_at)}
+            min={repeatFloor(when.date)}
             onChange={(event) => setRepeatUntil(event.target.value)}
           />
           <p className={uiStyles.hint}>
@@ -143,11 +163,16 @@ export function LessonForm({
   )
 }
 
-function repeatFloor(startsAt: string) {
-  const datePart = startsAt.split('T')[0]
-  if (!datePart) return undefined
-  const [year, month, day] = datePart.split('-').map(Number)
-  if (!year || !month || !day) return undefined
+function whenFromLesson(lesson: Lesson | undefined, timeZone: string) {
+  if (!lesson) return { date: '', start: '', end: '' }
+  const [date = '', start = ''] = toLocalInput(lesson.starts_at, timeZone).split('T')
+  const [, end = ''] = toLocalInput(lesson.ends_at, timeZone).split('T')
+  return { date, start: start.slice(0, 5), end: end.slice(0, 5) }
+}
+
+function repeatFloor(date: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return undefined
+  const [year, month, day] = date.split('-').map(Number)
   const next = new Date(Date.UTC(year, month - 1, day + 14))
   return next.toISOString().slice(0, 10)
 }

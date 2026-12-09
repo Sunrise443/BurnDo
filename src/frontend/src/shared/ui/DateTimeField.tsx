@@ -6,7 +6,7 @@ const weekdays = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс']
 
 type Parts = { year: number; month: number; day: number; hour: string; minute: string }
 
-export function DateTimeField({
+export function DateField({
   label,
   value,
   onChange,
@@ -17,11 +17,27 @@ export function DateTimeField({
   onChange: (value: string) => void
   required?: boolean
 }) {
+  return <DateTimeField label={label} value={value} onChange={onChange} required={required} kind="date" />
+}
+
+export function DateTimeField({
+  label,
+  value,
+  onChange,
+  required = false,
+  kind = 'datetime',
+}: {
+  label: string
+  value: string
+  onChange: (value: string) => void
+  required?: boolean
+  kind?: 'date' | 'datetime'
+}) {
   const [open, setOpen] = useState(false)
   const [above, setAbove] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
   const labelId = useId()
-  const parsed = parseValue(value)
+  const parsed = parseValue(value, kind)
   const [cursor, setCursor] = useState(() => {
     const base = parsed ?? todayParts()
     return { year: base.year, month: base.month }
@@ -49,14 +65,19 @@ export function DateTimeField({
     const trigger = rootRef.current?.querySelector('button')
     const rect = trigger?.getBoundingClientRect()
     setAbove(rect ? window.innerHeight - rect.bottom < 460 : false)
-    const current = parseValue(value) ?? todayParts()
+    const current = parseValue(value, kind) ?? todayParts()
     setCursor({ year: current.year, month: current.month })
-    setHour(parseValue(value)?.hour ?? hour)
-    setMinute(parseValue(value)?.minute ?? minute)
+    setHour(parseValue(value, kind)?.hour ?? hour)
+    setMinute(parseValue(value, kind)?.minute ?? minute)
     setOpen(true)
   }
 
   function chooseDay(day: string) {
+    if (kind === 'date') {
+      onChange(day)
+      setOpen(false)
+      return
+    }
     onChange(commit(day, hour, minute))
   }
 
@@ -93,7 +114,7 @@ export function DateTimeField({
           aria-expanded={open}
           onClick={() => (open ? setOpen(false) : openPicker())}
         >
-          <span className={parsed ? undefined : styles.placeholder}>{formatTrigger(value)}</span>
+          <span className={parsed ? undefined : styles.placeholder}>{formatTrigger(value, kind)}</span>
           <span className={styles.chevron} aria-hidden="true">
             ▾
           </span>
@@ -142,16 +163,18 @@ export function DateTimeField({
                 )
               })}
             </div>
-            <div className={styles.timeRow}>
-              <label>
-                Часы
-                <input inputMode="numeric" value={hour} onChange={(event) => changeHour(event.target.value)} />
-              </label>
-              <label>
-                Минуты
-                <input inputMode="numeric" value={minute} onChange={(event) => changeMinute(event.target.value)} />
-              </label>
-            </div>
+            {kind === 'datetime' ? (
+              <div className={styles.timeRow}>
+                <label>
+                  Часы
+                  <input inputMode="numeric" value={hour} onChange={(event) => changeHour(event.target.value)} />
+                </label>
+                <label>
+                  Минуты
+                  <input inputMode="numeric" value={minute} onChange={(event) => changeMinute(event.target.value)} />
+                </label>
+              </div>
+            ) : null}
           </div>
         ) : null}
       </div>
@@ -163,27 +186,31 @@ function capitalize(value: string) {
   return value ? value.charAt(0).toLocaleUpperCase('ru-RU') + value.slice(1) : value
 }
 
-function formatTrigger(value: string) {
-  const parsed = parseValue(value)
-  if (!parsed) return 'Выберите дату и время'
+function formatTrigger(value: string, kind: 'date' | 'datetime') {
+  const parsed = parseValue(value, kind)
+  if (!parsed) return kind === 'date' ? 'Выберите дату' : 'Выберите дату и время'
   const label = new Intl.DateTimeFormat('ru-RU', {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
     timeZone: 'UTC',
   }).format(new Date(Date.UTC(parsed.year, parsed.month - 1, parsed.day, 12)))
+  if (kind === 'date') return label
   return `${label}, ${parsed.hour}:${parsed.minute}`
 }
 
-function parseValue(value: string): Parts | null {
-  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(value)
+function parseValue(value: string, kind: 'date' | 'datetime'): Parts | null {
+  const match =
+    kind === 'date'
+      ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(value)
+      : /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(value)
   if (!match) return null
   return {
     year: Number(match[1]),
     month: Number(match[2]),
     day: Number(match[3]),
-    hour: match[4],
-    minute: match[5],
+    hour: match[4] ?? '09',
+    minute: match[5] ?? '00',
   }
 }
 
