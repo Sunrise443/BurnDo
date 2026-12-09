@@ -1,3 +1,4 @@
+import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 
 import styles from './ui.module.css'
@@ -136,7 +137,7 @@ export function DateTimeField({
         >
           <span className={parsed ? undefined : styles.placeholder}>{formatTrigger(value, kind, timeOptional)}</span>
           <span className={styles.chevron} aria-hidden="true">
-            ▾
+            <ChevronDown size={16} strokeWidth={1.75} />
           </span>
         </button>
         <input className={styles.proxy} tabIndex={-1} required={required} value={value} onChange={() => undefined} />
@@ -149,7 +150,7 @@ export function DateTimeField({
                 aria-label="Предыдущий месяц"
                 onClick={() => setCursor((current) => addMonths(current.year, current.month, -1))}
               >
-                ‹
+                <ChevronLeft size={16} strokeWidth={1.75} />
               </button>
               <strong>{capitalize(monthLabel)}</strong>
               <button
@@ -158,7 +159,7 @@ export function DateTimeField({
                 aria-label="Следующий месяц"
                 onClick={() => setCursor((current) => addMonths(current.year, current.month, 1))}
               >
-                ›
+                <ChevronRight size={16} strokeWidth={1.75} />
               </button>
             </div>
             <div className={styles.weekdays}>

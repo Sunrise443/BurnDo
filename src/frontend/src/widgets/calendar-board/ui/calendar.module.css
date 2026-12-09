@@ -1,6 +1,6 @@
 .board {
   display: grid;
-  gap: 1rem;
+  gap: 0.85rem;
 }
 
 .toolbar,
@@ -9,58 +9,93 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.45rem;
 }
 
 .toolbar {
   justify-content: space-between;
 }
 
+.modes {
+  padding: 3px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--bg) 72%, var(--surface));
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
 .mode,
 .modeOn,
 .arrow {
   border: 0;
-  border-radius: 999px;
   font: inherit;
   cursor: pointer;
 }
 
 .mode,
 .modeOn {
-  padding: 0.65rem 1rem;
+  border-radius: 7px;
+  padding: 0.32rem 0.7rem;
   background: transparent;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  box-shadow: none;
+}
+
+.mode:hover {
   color: var(--text);
-  box-shadow: inset 0 0 0 1px var(--line-strong);
 }
 
 .modeOn {
-  background: var(--accent-soft);
-  color: var(--accent);
-  box-shadow: inset 0 0 0 1px var(--accent);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--elevation-sm), inset 0 0 0 1px var(--line);
 }
 
 .arrow {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2.4rem;
-  height: 2.4rem;
-  background: transparent;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--surface);
   color: var(--text);
-  box-shadow: inset 0 0 0 1px var(--line-strong);
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition: background-color 0.15s ease;
+}
+
+.arrow:hover {
+  background: var(--hover);
 }
 
 .period {
   margin: 0;
   min-width: 12rem;
-  font-size: 1.05rem;
-  font-weight: 650;
+  color: var(--text);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
   text-align: center;
+}
+
+.note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.frame {
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--elevation-sm);
 }
 
 .fortnight {
   display: grid;
-  gap: 0.75rem;
+  min-width: 52rem;
 }
 
 .week,
@@ -68,25 +103,52 @@
 .month {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 0.75rem;
+}
+
+.month {
+  min-width: 52rem;
 }
 
 .day {
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
+  gap: 0.28rem;
+  min-height: 8.4rem;
+  padding: 0.45rem;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
   background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 0.9rem;
-  padding: 0.7rem 0.65rem;
-  min-height: 5rem;
+}
+
+.day:nth-child(7n) {
+  border-right: 0;
+}
+
+.week:last-child .day {
+  border-bottom: 0;
+}
+
+.weekend {
+  background: color-mix(in srgb, var(--bg) 55%, var(--surface));
 }
 
 .day h3 {
   margin: 0;
-  font-size: 0.84rem;
-  font-weight: 650;
-  text-align: center;
+  padding: 0.1rem 0.15rem 0.2rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  text-align: left;
+}
+
+.today h3 {
+  width: fit-content;
+  margin: 0.05rem 0.05rem 0.2rem;
+  padding: 0.08rem 0.42rem;
+  border-radius: 999px;
+  background: var(--accent-fill);
+  color: var(--on-accent);
 }
 
 .details h3 {
@@ -95,62 +157,97 @@
   align-items: center;
   gap: 0.4rem;
   margin: 0;
-  font-size: 0.85rem;
+  font-size: 0.98rem;
+}
+
+.lesson,
+.deadline,
+.monthTag,
+.monthDeadline {
+  display: flex;
+  width: 100%;
+  box-sizing: border-box;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
 }
 
 .lesson,
 .deadline {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.3rem;
-  width: 100%;
-  border: 0;
-  border-radius: 0.55rem;
-  box-sizing: border-box;
-  padding: 0.4rem 0.5rem;
-  text-align: left;
-  cursor: pointer;
-  font: inherit;
-  font-size: 0.875rem;
-  line-height: 1.3;
-}
-
-.lesson {
-  background: var(--lesson-bg);
-  color: var(--lesson-text);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.05rem;
+  border-radius: 6px;
+  padding: 0.28rem 0.4rem 0.3rem 0.48rem;
+  background: color-mix(in srgb, var(--mark) 12%, transparent);
+  box-shadow: inset 2px 0 0 var(--mark);
+  transition: background-color 0.15s ease;
 }
 
 .deadline {
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.28rem;
-  background: var(--deadline-bg);
-  color: var(--deadline-text);
+  gap: 0.18rem;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mark) 38%, var(--line));
+}
+
+.lesson:hover,
+.deadline:hover,
+.monthTag:hover,
+.monthDeadline:hover {
+  background: color-mix(in srgb, var(--mark) 18%, transparent);
+}
+
+.eventTime {
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+
+.eventTitle {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--text);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.3;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .badge {
   display: inline-flex;
   max-width: 100%;
   overflow: hidden;
+  padding: 0.02rem 0.38rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--mark) 14%, var(--surface));
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mark) 35%, transparent);
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1.35;
   text-overflow: ellipsis;
   white-space: nowrap;
-  padding: 0.05rem 0.4rem;
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--deadline-text);
-  box-shadow: inset 0 0 0 1px var(--deadline-text);
-  font-size: 0.72rem;
-  font-weight: 700;
-  line-height: 1.35;
 }
 
 .weekday {
+  padding: 0.5rem 0.25rem;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 65%, var(--surface));
   color: var(--muted);
-  font-size: 0.78rem;
-  font-weight: 650;
-  letter-spacing: 0.03em;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
   text-align: center;
+  text-transform: uppercase;
+}
+
+.weekday:nth-child(6),
+.weekday:nth-child(7) {
+  color: color-mix(in srgb, var(--muted) 80%, var(--tone-5));
 }
 
 .cell,
@@ -158,72 +255,99 @@
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 0.3rem;
-  min-height: 5.6rem;
-  border: 1px solid var(--line);
-  border-radius: 0.7rem;
+  gap: 0.22rem;
+  min-height: 6.4rem;
+  padding: 0.4rem 0.35rem;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
   background: var(--surface);
   text-align: left;
-  padding: 0.55rem 0.45rem;
+}
+
+.month > :nth-child(7n) {
+  border-right: 0;
+}
+
+.month > :nth-last-child(-n + 7) {
+  border-bottom: 0;
 }
 
 .muted {
-  opacity: 0.45;
+  background: color-mix(in srgb, var(--bg) 72%, var(--surface));
+  color: var(--placeholder);
 }
 
 .dayNum {
-  font-size: 0.8rem;
-  font-weight: 650;
-  text-align: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  min-width: 1.35rem;
+  height: 1.35rem;
+  padding: 0 0.2rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.month .today .dayNum {
+  border-radius: 999px;
+  background: var(--accent-fill);
+  color: var(--on-accent);
 }
 
 .monthTag,
 .monthDeadline {
-  display: block;
-  width: 100%;
+  align-items: center;
   overflow: hidden;
+  border-radius: 5px;
+  padding: 0.12rem 0.35rem;
+  background: color-mix(in srgb, var(--mark) 14%, transparent);
+  color: var(--text);
+  box-shadow: inset 2px 0 0 var(--mark);
+  font-size: 0.68rem;
+  font-weight: 500;
   text-overflow: ellipsis;
   white-space: nowrap;
-  box-sizing: border-box;
-  border: 0;
-  border-radius: 0.4rem;
-  padding: 0.18rem 0.4rem;
-  font: inherit;
-  font-size: 0.72rem;
-  font-weight: 700;
-  text-align: left;
-  cursor: pointer;
-}
-
-.monthTag {
-  background: var(--lesson-bg);
-  color: var(--lesson-text);
 }
 
 .monthDeadline {
-  background: var(--deadline-bg);
-  color: var(--deadline-text);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mark) 42%, var(--line));
 }
 
 .details {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem 1rem;
+  gap: 0.55rem 0.85rem;
   align-items: center;
-  background: var(--surface);
+  padding: 0.9rem 1rem;
   border: 1px solid var(--line);
-  border-radius: 0.9rem;
-  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: inset 3px 0 0 var(--mark), var(--elevation-sm);
 }
 
 .details a {
+  color: var(--text);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.details a:hover {
   color: var(--accent);
+}
+
+.details > p {
+  color: var(--muted);
+  font-size: 0.875rem;
 }
 
 .facts {
   flex: 1 1 100%;
   display: grid;
-  gap: 0.25rem;
+  gap: 0.22rem;
 }
 
 .facts h3,
@@ -231,10 +355,16 @@
   margin: 0;
 }
 
+.facts p {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
 .editor {
   flex: 1 1 100%;
   display: grid;
   gap: 0.75rem;
+  padding-top: 0.35rem;
 }
 
 .visuallyHidden {

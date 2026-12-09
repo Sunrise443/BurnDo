@@ -1,3 +1,4 @@
+import { Plus } from 'lucide-react'
 import { useState } from 'react'
 
 import { useGroup } from '@/entities/group/index.ts'
@@ -23,29 +24,35 @@ export function CalendarPage() {
 
   return (
     <div className={styles.page}>
+      <header className={styles.head}>
+        <div>
+          <h1>Календарь</h1>
+          <p className={styles.lead}>Занятия и сроки группы в одном расписании.</p>
+        </div>
+        {editable ? (
+          <Button type="button" onClick={() => setCreating((value) => !value)}>
+            <Plus size={15} strokeWidth={2} />
+            Добавить занятие
+          </Button>
+        ) : null}
+      </header>
+      {editable && creating && subjects.data && tasks.data ? (
+        <div className={styles.composer}>
+          <LessonForm
+            subjects={subjects.data}
+            tasks={tasks.data}
+            timeZone={timeZone}
+            onSaved={() => setCreating(false)}
+          />
+        </div>
+      ) : null}
       <div className={styles.block}>
-        <h1>Календарь</h1>
         <CalendarBoard timeZone={timeZone} editable={editable} subjects={subjects.data} tasks={tasks.data} />
       </div>
       <section className={styles.block}>
         <h2>Ближайшие дедлайны</h2>
         <DeadlineList timeZone={timeZone} />
       </section>
-      {editable ? (
-        <section className={styles.actions}>
-          <Button type="button" onClick={() => setCreating((value) => !value)}>
-            Добавить занятие
-          </Button>
-          {creating && subjects.data && tasks.data ? (
-            <LessonForm
-              subjects={subjects.data}
-              tasks={tasks.data}
-              timeZone={timeZone}
-              onSaved={() => setCreating(false)}
-            />
-          ) : null}
-        </section>
-      ) : null}
     </div>
   )
 }

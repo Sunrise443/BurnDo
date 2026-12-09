@@ -175,9 +175,11 @@ export function MemberList({ members }: { members: Member[] }) {
       {error ? <Notice tone="error">{error}</Notice> : null}
       {members.map((member) => (
         <article key={member.user_id} className={uiStyles.card}>
-          <h3>{member.name}</h3>
-          <p>{member.email}</p>
-          <p>{roleLabel(member.role)}</p>
+          <div className={uiStyles.person}>
+            <h3>{member.name}</h3>
+            <span className={uiStyles.badge} data-role={member.role}>{roleLabel(member.role)}</span>
+          </div>
+          <p className={uiStyles.quiet}>{member.email}</p>
           {member.role === 'student' ? (
             <Button type="button" tone="ghost" onClick={() => assign.mutate(member.user_id)}>
               Назначить заместителем

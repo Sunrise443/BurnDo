@@ -1,3 +1,4 @@
+import { Flame } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
 
 import { RegisterForm } from '@/features/auth/index.ts'
@@ -8,10 +9,16 @@ export function RegisterPage() {
   const [params] = useSearchParams()
   const next = inviteReturnPath(params.get('next'))
   return (
-    <main className={uiStyles.card} style={{ maxWidth: '32rem', margin: '4rem auto' }}>
-      <h1>Регистрация</h1>
-      <RegisterForm />
-      <p><Link to={next ? `/login?next=${encodeURIComponent(next)}` : '/login'}>Уже есть аккаунт</Link></p>
+    <main className={uiStyles.gate}>
+      <div className={uiStyles.gateCard}>
+        <p className={uiStyles.brandLockup}>
+          <span className={uiStyles.logoMark} aria-hidden="true"><Flame size={16} strokeWidth={1.75} /></span>
+          BurnDo
+        </p>
+        <h1>Регистрация</h1>
+        <RegisterForm />
+        <p><Link to={next ? `/login?next=${encodeURIComponent(next)}` : '/login'}>Уже есть аккаунт</Link></p>
+      </div>
     </main>
   )
 }

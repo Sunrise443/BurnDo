@@ -8,6 +8,7 @@ import { useTasks } from '@/entities/task/index.ts'
 import { DeleteSubjectButton, SubjectForm } from '@/features/subject-form/index.ts'
 import { formatDateTime } from '@/shared/lib/index.ts'
 import { canEditAcademic } from '@/shared/model/index.ts'
+import { accentTone } from '@/shared/ui/index.ts'
 
 import styles from './SubjectDetailsPage.module.css'
 
@@ -26,8 +27,17 @@ export function SubjectDetailsPage() {
   return (
     <div className={styles.page}>
       <div className={styles.main}>
-        <h1>{subject.data.name}</h1>
-        {editable ? <SubjectForm key={subject.data.id} subject={subject.data} /> : <SubjectFacts subject={subject.data} />}
+        <h1 className={styles.title}>
+          <span className={styles.mark} data-tone={accentTone(subject.data.id)} />
+          {subject.data.name}
+        </h1>
+        {editable ? (
+          <div className={styles.panel}>
+            <SubjectForm key={subject.data.id} subject={subject.data} />
+          </div>
+        ) : (
+          <SubjectFacts subject={subject.data} />
+        )}
         {editable ? <DeleteSubjectButton subjectId={subject.data.id} /> : null}
       </div>
       <aside className={styles.side}>
@@ -37,9 +47,9 @@ export function SubjectDetailsPage() {
             <p className={styles.empty}>Загрузка…</p>
           ) : lessons.data?.length ? (
             lessons.data.map((lesson) => (
-              <p key={lesson.id}>
+              <p key={lesson.id} className={styles.item}>
                 <Link to={`/lessons/${lesson.id}`}>{formatDateTime(lesson.starts_at, timeZone)}</Link>
-                {lesson.classroom ? ` · ${lesson.classroom}` : ''}
+                {lesson.classroom ? <span className={styles.itemMeta}>{lesson.classroom}</span> : null}
               </p>
             ))
           ) : (
@@ -52,7 +62,7 @@ export function SubjectDetailsPage() {
             <p className={styles.empty}>Загрузка…</p>
           ) : tasks.data?.length ? (
             tasks.data.map((task) => (
-              <p key={task.id}>
+              <p key={task.id} className={styles.item}>
                 <Link to={`/tasks/${task.id}`}>{task.title}</Link>
               </p>
             ))

@@ -1,3 +1,4 @@
+import { ChevronDown } from 'lucide-react'
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 
 import styles from './ui.module.css'
@@ -117,7 +118,7 @@ export function TimeField({
             {parsed ? `${parsed.hour}:${parsed.minute}` : 'Выберите время'}
           </span>
           <span className={styles.chevron} aria-hidden="true">
-            ▾
+            <ChevronDown size={16} strokeWidth={1.75} />
           </span>
         </button>
         <input className={styles.proxy} tabIndex={-1} required={required} value={value} onChange={() => undefined} />

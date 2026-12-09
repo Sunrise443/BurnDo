@@ -19,27 +19,52 @@ export function LessonDetailsPage() {
   const subjects = useSubjects()
   const tasks = useTasks()
   const timeZone = group.data?.timezone ?? me.data?.timezone ?? 'Europe/Moscow'
-  if (lesson.isLoading) return <p>Загрузка…</p>
-  if (!lesson.data) return <p>Занятие не найдено.</p>
+  if (lesson.isLoading) return <p className={uiStyles.quiet}>Загрузка…</p>
+  if (!lesson.data) return <p className={uiStyles.quiet}>Занятие не найдено.</p>
   const item = lesson.data
   const editable = canEditAcademic(me.data?.role)
   return (
     <div className={uiStyles.stack}>
-      <h1>{item.subject_name}</h1>
-      <p>Дата: {formatDate(item.starts_at, timeZone)}</p>
-      <p>Начало: {formatClock(item.starts_at, timeZone)}</p>
-      <p>Конец: {formatClock(item.ends_at, timeZone)}</p>
-      <p>Место: {item.classroom || 'Не указано'}</p>
-      <p>Преподаватель: {item.teacher || 'Не указан'}</p>
-      <p>
-        Задание:{' '}
-        {item.task_id ? <Link to={`/tasks/${item.task_id}`}>{item.task_title}</Link> : 'Без задания'}
-      </p>
-      <p>
-        <Link to={`/subjects/${item.subject_id}`}>К предмету</Link>
-      </p>
+      <header className={uiStyles.pageHead}>
+        <p className={uiStyles.kicker}>Занятие</p>
+        <h1>{item.subject_name}</h1>
+        <p>
+          <Link to={`/subjects/${item.subject_id}`}>К предмету</Link>
+        </p>
+      </header>
+      <section className={uiStyles.card}>
+        <dl className={uiStyles.facts}>
+          <div>
+            <dt>Дата</dt>
+            <dd>{formatDate(item.starts_at, timeZone)}</dd>
+          </div>
+          <div>
+            <dt>Начало</dt>
+            <dd>{formatClock(item.starts_at, timeZone)}</dd>
+          </div>
+          <div>
+            <dt>Конец</dt>
+            <dd>{formatClock(item.ends_at, timeZone)}</dd>
+          </div>
+          <div>
+            <dt>Место</dt>
+            <dd>{item.classroom || 'Не указано'}</dd>
+          </div>
+          <div>
+            <dt>Преподаватель</dt>
+            <dd>{item.teacher || 'Не указан'}</dd>
+          </div>
+          <div>
+            <dt>Задание</dt>
+            <dd>
+              {item.task_id ? <Link to={`/tasks/${item.task_id}`}>{item.task_title}</Link> : 'Без задания'}
+            </dd>
+          </div>
+        </dl>
+      </section>
       {editable && subjects.data && tasks.data ? (
-        <>
+        <section className={uiStyles.card}>
+          <h2>Редактирование</h2>
           <LessonForm
             key={`${item.id}-${item.version}`}
             subjects={subjects.data}
@@ -48,7 +73,7 @@ export function LessonDetailsPage() {
             lesson={item}
           />
           <DeleteLessonButton lessonId={item.id} />
-        </>
+        </section>
       ) : null}
     </div>
   )
